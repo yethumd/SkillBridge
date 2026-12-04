@@ -54,6 +54,9 @@ _ALIASES: dict[str, str] = {
     "rest apis": "rest api",
     "team lead": "team leadership",
     "leadership": "team leadership",
+    "mentorship": "mentoring",
+    "mentoring junior developers": "mentoring",
+    "coaching": "mentoring",
 }
 
 try:  # optional extension owned by the fallback module
