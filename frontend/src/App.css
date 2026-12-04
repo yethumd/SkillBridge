@@ -85,3 +85,16 @@
   color: #92400e;
   font-size: 0.75rem;
 }
+
+.recruiter-inputs {
+  display: grid;
+  gap: 28px;
+  margin: 20px 0;
+}
+
+@media (min-width: 960px) {
+  .recruiter-inputs {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
