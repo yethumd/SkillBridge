@@ -30,6 +30,7 @@ log = logging.getLogger("skillbridge.extraction")
 
 MAX_INPUT_CHARS = 30_000
 MIN_INPUT_CHARS = 30
+MIN_ITEMS_FOR_VALID_DOC = 3  # a "not a CV/JD" flag is ignored when at least this many skills/requirements were found
 
 try:  # rule-based extractor owned by the fallback module (app/fallback/skills.py)
     from app.fallback.skills import extract_skills_by_keyword as _fallback_keywords  # type: ignore[attr-defined]
@@ -154,9 +155,6 @@ async def extract_candidate(cv_text: str) -> tuple[CandidateProfile, ResponseMet
 
     meta.llm_calls += result.attempts
     data = result.data
-    if not data.is_cv:
-        meta.warnings.append("This document doesn't look like a CV. Results may be unreliable.")
-
     profile = CandidateProfile(
         name=data.candidate_name,
         headline=data.headline,
@@ -165,6 +163,9 @@ async def extract_candidate(cv_text: str) -> tuple[CandidateProfile, ResponseMet
         else None,
         skills=_verify_skills(data, text, meta),
     )
+    # The model's yes/no flag alone is unreliable; only warn when little was extracted too.
+    if not data.is_cv and len(profile.skills) < MIN_ITEMS_FOR_VALID_DOC:
+        meta.warnings.append("This document doesn't look like a CV. Results may be unreliable.")
     _cache[cache_key] = profile
     return profile, meta
 
@@ -207,17 +208,20 @@ async def extract_job(jd_text: str) -> tuple[JobProfile, ResponseMeta]:
 
     meta.llm_calls += result.attempts
     data = result.data
-    if not data.is_job_description:
-        meta.warnings.append("This text doesn't look like a job description. Results may be unreliable.")
-
     seen: set[str] = set()
     requirements = []
     for req in data.requirements:
         key = normalize(req.name)
         if key and key not in seen:
             seen.add(key)
-            requirements.append(req.model_copy(update={"related_skills": req.related_skills[:4]}))
+            alternatives = [a for a in req.alternatives if normalize(a) and normalize(a) != key][:4]
+            seen.update(normalize(a) for a in alternatives)  # don't list an alternative again on its own
+            requirements.append(
+                req.model_copy(update={"alternatives": alternatives, "related_skills": req.related_skills[:4]})
+            )
 
+    if not data.is_job_description and len(requirements) < MIN_ITEMS_FOR_VALID_DOC:
+        meta.warnings.append("This text doesn't look like a job description. Results may be unreliable.")
     if not requirements:
         meta.warnings.append("No clear requirements were found in the job description.")
 
