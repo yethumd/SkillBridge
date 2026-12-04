@@ -1,0 +1,149 @@
+/* Auth screens (Dev A). Built on the shared sb-* classes and variables, so the app's
+   design changes apply here too. Only layout lives here, prefixed au-. */
+
+.au-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--sb-bg-soft);
+}
+
+.au-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  padding: 28px;
+  box-shadow: 0 8px 24px rgb(17 24 39 / 0.06);
+}
+
+.au-brand {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.au-brand h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.au-tabs {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.au-tabs button {
+  flex: 1;
+}
+
+.au-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.au-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.au-field .sb-input {
+  padding: 8px 10px;
+}
+
+.au-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.au-role {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.au-role:hover {
+  border-color: var(--sb-accent);
+}
+
+.au-role.selected {
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-accent) 25%, transparent);
+}
+
+.au-role:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 2px;
+}
+
+.au-submit {
+  padding: 9px 12px;
+  font-size: 0.95rem;
+}
+
+.au-demo {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+.au-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.au-user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.au-user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.au-user-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.au-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.au-badge-applicant {
+  background: var(--sb-green);
+}
+
+.au-badge-recruiter {
+  background: var(--sb-accent);
+}
+
+@media (max-width: 480px) {
+  .au-roles {
+    grid-template-columns: 1fr;
+  }
+
+  .au-card {
+    padding: 20px;
+  }
+}
