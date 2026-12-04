@@ -1,0 +1,30 @@
+AMAYA FERNANDO
+Senior Software Engineer
+amaya.fernando@example.com | +94 77 000 0101 | Colombo, Sri Lanka
+
+PROFILE
+Full stack engineer with 6 years of experience building web products with React, TypeScript and Python. Enjoys clean APIs, reliable deployments and helping teammates grow.
+
+EXPERIENCE
+
+Senior Software Engineer - CloudNest (Jan 2022 - Present)
+- Built a booking dashboard in React and TypeScript used by 40,000 monthly users
+- Designed REST APIs with Python and FastAPI, backed by PostgreSQL
+- Introduced Redis caching, cutting average API response time by 35%
+- Containerised all services with Docker and deployed them to AWS (ECS, RDS, S3)
+- Set up CI/CD pipelines with GitHub Actions, running pytest and Jest on every pull request
+- Mentored three junior developers through weekly code reviews and pairing
+
+Software Engineer - BrightApps (Jun 2019 - Dec 2021)
+- Developed React single-page applications for retail clients
+- Built internal services with Python and Django REST Framework
+- Wrote unit and integration tests with pytest and Jest
+
+EDUCATION
+BSc (Hons) in Computer Science - University of Colombo (2015 - 2019)
+
+SKILLS
+React, TypeScript, JavaScript, Python, FastAPI, Django, PostgreSQL, Redis, REST API design, Docker, AWS, GitHub Actions, pytest, Jest, Git
+
+CERTIFICATIONS
+AWS Certified Developer - Associate (2023)

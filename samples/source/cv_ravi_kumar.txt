@@ -1,0 +1,25 @@
+RAVI KUMAR
+Software Engineer
+ravi.kumar@example.com | +94 71 000 0202 | Kandy, Sri Lanka
+
+SUMMARY
+Software engineer with 4 years of experience in JavaScript web applications and cloud-native infrastructure. Comfortable across the stack, with a strong interest in DevOps.
+
+EXPERIENCE
+
+Software Engineer - DataBridge Solutions (Mar 2021 - Present)
+- Built customer portals with Vue.js and JavaScript
+- Developed GraphQL and REST APIs with Node.js and Express
+- Stored product data in MongoDB and MySQL
+- Packaged services with Docker and ran them on Kubernetes clusters
+- Maintained Jenkins CI pipelines and wrote unit tests with Mocha
+
+Junior Developer - Pixel Labs (Jan 2020 - Feb 2021)
+- Built marketing websites with HTML, CSS and JavaScript
+- Wrote small automation scripts in Python
+
+EDUCATION
+BSc in Information Technology - SLIIT (2016 - 2019)
+
+SKILLS
+Vue.js, JavaScript, Node.js, Express, GraphQL, MongoDB, MySQL, Docker, Kubernetes, Jenkins, Mocha, Python (basic), Git, Linux
