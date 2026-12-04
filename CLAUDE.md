@@ -24,7 +24,9 @@ Only edit files owned by the developer you are working for. **If a task needs a 
 | `backend/app/schemas/common.py` | Dev A | **Shared contract.** Changes need both developers' agreement. |
 | `backend/app/services/extraction.py`, `matching.py` | Dev A | **Shared core.** Call them; don't edit them. |
 | `backend/app/schemas/applicant.py`, `routers/applicant.py`, `services/roadmap.py` | Dev A | |
-| `frontend/src/pages/applicant/`, `frontend/src/types/applicant.ts` | Dev A | |
+| `frontend/src/pages/applicant/`, `frontend/src/types/applicant.ts` | Dev A | **Phase 4 exception:** Dev B may make visual-only changes (markup, `applicant.css`); no logic changes. |
+| `backend/app/routers/auth.py`, `schemas/auth.py`, `core/security.py`, `core/users.py`, `core/deps.py`, `tests/conftest.py` | Dev A | Authentication. Other routers are protected in `main.py`, not in their own files. |
+| `frontend/src/auth/`, `frontend/src/main.tsx` (phase 4) | Dev A | Login screen, session, `UserMenu`, `useAuth()`. Dev B uses the exports, doesn't edit. |
 | `docs/ARCHITECTURE.md` | Dev A | |
 | `backend/app/parsing/`, `backend/app/routers/files.py`, `backend/app/schemas/files.py` | Dev B | |
 | `backend/app/fallback/` | Dev B | |
@@ -35,6 +37,7 @@ Only edit files owned by the developer you are working for. **If a task needs a 
 | `frontend/src/pages/recruiter/`, `frontend/src/types/recruiter.ts` | Dev B | |
 | `README.md` | Dev B | |
 | `backend/tests/test_<module>.py` | Owner of `<module>` | One test file per module, so tests never conflict. |
+| `.env.example`, `.gitignore` | Dev A | New settings go here with a comment. |
 | `backend/requirements.txt`, `frontend/package.json`, `package-lock.json` | Ask first | All packages for the challenge are already installed. Adding one needs agreement, and the other developer must pull right after. |
 | `CLAUDE.md`, `docs/tasks/`, `.github/` | Both, agree first | |
 
@@ -100,5 +103,12 @@ The fallback hook: `app/fallback/skills.py` (Dev B) provides `extract_skills_by_
 | `POST /api/applicant/analyze` | A | `{cv_text, jd_text}` | `{candidate, job, match}` |
 | `POST /api/applicant/roadmap` | A | see `schemas/applicant.py` | `Roadmap` |
 | `POST /api/recruiter/evaluate` | B | see `schemas/recruiter.py` | `{job, candidates, recommendation, graph}` |
+| `POST /api/auth/register` | A | `{full_name, email, password, role, company?, invite_code?}` (recruiters need `RECRUITER_INVITE_CODE`) | same as login |
+| `POST /api/auth/login` | A | `{email, password}` | `{access_token, token_type, expires_in, user}` + `sb_refresh` httpOnly cookie |
+| `POST /api/auth/refresh` | A | `sb_refresh` cookie | same as login (rotates the refresh token) |
+| `POST /api/auth/logout` | A | `sb_refresh` cookie | `{ok}` and clears the cookie |
+| `GET /api/auth/me` | A | Bearer token | `User {id, full_name, email, role, company}` |
+
+Once authentication is merged, every endpoint except `/api/health` and `/api/auth/*` needs `Authorization: Bearer <access token>`: applicant endpoints need the `applicant` role, recruiter endpoints the `recruiter` role, `/api/files/parse` any signed-in user.
 
 When an endpoint's request or response changes, update the matching TypeScript types in the same pull request.
