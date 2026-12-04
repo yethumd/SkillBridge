@@ -8,6 +8,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+backend/data/
+*.db
 
 # Node
 node_modules/
