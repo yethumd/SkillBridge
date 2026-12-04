@@ -1,6 +1,6 @@
 # SkillBridge
 
-AI-powered recruitment and career gap analysis platform with two workspaces:
+AI-powered recruitment and career gap analysis platform with two workspaces. Each account is either an applicant or a recruiter and only sees its own workspace:
 
 - **Applicant dashboard**: upload a CV and job description, see what you have vs. what you're missing, and get a time-bound upskilling roadmap.
 - **Recruiter dashboard**: evaluate multiple CVs against a role, explore a skill knowledge graph, and get a recommended candidate with reasoning.
@@ -26,7 +26,7 @@ All AI runs through the company-provided `gemma4:26b` endpoint. See [docs/ARCHIT
 - **Insights:** uncovered requirements, most common skills and each candidate's unique strengths.
 - **Blind mode:** hides candidate names to reduce bias.
 
-**Both:** PDF, DOCX and TXT upload or paste, and a clear "fallback mode" banner when the AI is unavailable (the app keeps working).
+**Both:** sign-in with applicant and recruiter accounts, PDF, DOCX and TXT upload or paste, a sidebar to jump between sections, dark mode, a phone layout, and a clear "fallback mode" banner when the AI is unavailable (the app keeps working).
 
 ## Screenshots
 
@@ -40,8 +40,10 @@ All AI runs through the company-provided `gemma4:26b` endpoint. See [docs/ARCHIT
 
 Sample files are in [`samples/`](samples/): one job description and three CVs (PDF, DOCX and TXT). [samples/README.md](samples/README.md) has the demo flows and the results to expect.
 
-1. **Applicant:** upload `samples/cv_dilini_perera.txt` and `samples/job_description_fullstack.pdf`, click **Analyze my fit**, try the what-if simulator, then **Generate roadmap**.
-2. **Recruiter:** upload the job description and all three CVs, click **Evaluate candidates**. Amaya Fernando should rank first; Terraform shows up as the requirement nobody covers.
+Sign in first (see [Sign in](#sign-in)).
+
+1. **Applicant:** sign in as `applicant@demo.skillbridge`, upload `samples/cv_dilini_perera.txt` and `samples/job_description_fullstack.pdf`, click **Analyze my fit**, try the what-if simulator, then **Generate roadmap**.
+2. **Recruiter:** sign in as `recruiter@demo.skillbridge`, upload the job description and all three CVs, click **Evaluate candidates**. Amaya Fernando should rank first; Terraform shows up as the requirement nobody covers.
 3. **Resilience:** restart the backend with `LLM_CHAOS_MODE=down` (see [Configuration](#configuration)) and run either flow again.
 
 ## AI and resilience
@@ -50,7 +52,7 @@ All AI calls go through one gateway (`backend/app/llm/gateway.py`) to `gemma4:26
 
 ## Tech stack
 
-- **Backend:** Python 3.12, FastAPI, Pydantic, httpx, pypdf, python-docx
+- **Backend:** Python 3.12, FastAPI, Pydantic, httpx, pypdf, python-docx, SQLite, PyJWT, Argon2 (pwdlib)
 - **Frontend:** React, TypeScript, Vite, Cytoscape.js
 
 ## Setup
@@ -60,6 +62,12 @@ Requirements: Python 3.12, Node.js 20+.
 ```bash
 git clone https://github.com/yethumd/SkillBridge.git && cd SkillBridge
 cp .env.example .env
+```
+
+In `.env`, set at least `JWT_SECRET` (32+ characters; the backend refuses to start without it), `DEMO_PASSWORD` and `RECRUITER_INVITE_CODE`. Generate a secret with:
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
 ### Backend
@@ -84,6 +92,24 @@ npm run dev
 
 App: http://localhost:5173 (API calls to `/api` are proxied to the backend).
 
+## Sign in
+
+The app opens on a sign-in screen. Every account is an **applicant** or a **recruiter**, and each only sees its own workspace (the backend checks the role too).
+
+**Demo accounts** are created when the backend starts, if `DEMO_PASSWORD` is set in `.env`:
+
+| Role | Email | Password |
+|---|---|---|
+| Applicant | `applicant@demo.skillbridge` | the `DEMO_PASSWORD` value in `.env` |
+| Recruiter | `recruiter@demo.skillbridge` | the `DEMO_PASSWORD` value in `.env` |
+
+**New accounts:** click **Create account** and pick a role.
+
+- **Applicants** need a name, email and password (at least 8 characters, with a letter and a number).
+- **Recruiters** also need a company name and the **invite code**: the `RECRUITER_INVITE_CODE` value in `.env`. If it's empty, recruiter sign-up is closed.
+
+Sessions use a short-lived access token (15 minutes, kept in memory) and a refresh token in an httpOnly cookie (7 days), so reloading the page keeps you signed in. **Sign out** is at the bottom of the sidebar. Users are stored in SQLite at `backend/data/skillbridge.db`, created automatically.
+
 ## Configuration
 
 Settings are read from `.env` in the repository root (copy `.env.example`). Environment variables override the file.
@@ -96,22 +122,34 @@ Settings are read from `.env` in the repository root (copy `.env.example`). Envi
 | `LLM_MAX_RETRIES` | `3` | Attempts per call before falling back |
 | `LLM_MAX_CONCURRENCY` | `3` | LLM calls allowed in parallel |
 | `LLM_CHAOS_MODE` | `off` | Failure simulation: `off`, `bad_json`, `timeout` or `down` |
+| `JWT_SECRET` | none (required) | Signs the login tokens; at least 32 characters |
+| `ACCESS_TOKEN_MINUTES` | `15` | Lifetime of the access token |
+| `REFRESH_TOKEN_DAYS` | `7` | Lifetime of the refresh cookie |
+| `COOKIE_SECURE` | `false` | Set to `true` when served over HTTPS |
+| `AUTH_DB_PATH` | `backend/data/skillbridge.db` | SQLite database for users and sessions |
+| `RECRUITER_INVITE_CODE` | empty | Code recruiters need to sign up; empty closes recruiter sign-up |
+| `DEMO_APPLICANT_EMAIL`, `DEMO_RECRUITER_EMAIL`, `DEMO_PASSWORD` | demo emails, empty | Demo accounts created at startup when `DEMO_PASSWORD` is set |
 
-**Resilience demo:** set `LLM_CHAOS_MODE=down` in `.env` (or start the backend with it, e.g. `LLM_CHAOS_MODE=down uvicorn app.main:app --port 8000`; in PowerShell `$env:LLM_CHAOS_MODE='down'` first) and restart the backend. The header shows "AI offline · fallback mode", and both workspaces still return results from the rule-based fallback, with a yellow banner explaining what was degraded. `bad_json` and `timeout` exercise the repair and retry paths.
+**Resilience demo:** set `LLM_CHAOS_MODE=down` in `.env` (or start the backend with it, e.g. `LLM_CHAOS_MODE=down uvicorn app.main:app --port 8000`; in PowerShell `$env:LLM_CHAOS_MODE='down'` first) and restart the backend. The sidebar shows "AI offline · fallback mode", and both workspaces still return results from the rule-based fallback, with a yellow banner explaining what was degraded. `bad_json` and `timeout` exercise the repair and retry paths.
 
 ## API
 
-Every endpoint except health returns the envelope `{data, meta}`, where `meta` has `status` (`ok` or `degraded`), `warnings` and `llm_calls`. Interactive docs: http://localhost:8000/docs
+Every endpoint except health and `/api/auth/*` needs `Authorization: Bearer <access token>`: applicant endpoints need an applicant account, recruiter endpoints a recruiter account, and file parsing any signed-in user. Every endpoint except health returns the envelope `{data, meta}`, where `meta` has `status` (`ok` or `degraded`), `warnings` and `llm_calls`. Interactive docs: http://localhost:8000/docs
 
 | Method & path | Request | `data` in response |
 |---|---|---|
 | `GET /api/health` | none | `{status, model, llm_reachable, chaos_mode}` (no envelope) |
+| `POST /api/auth/register` | `{full_name, email, password, role, company?, invite_code?}` | same as login |
+| `POST /api/auth/login` | `{email, password}` | `{access_token, token_type, expires_in, user}` + refresh cookie |
+| `POST /api/auth/refresh` | refresh cookie | same as login (rotates the refresh token) |
+| `POST /api/auth/logout` | refresh cookie | `{ok}`, clears the cookie |
+| `GET /api/auth/me` | Bearer token | `{id, full_name, email, role, company}` |
 | `POST /api/files/parse` | multipart `file` (PDF, DOCX, TXT, up to 5 MB) | `{filename, text, char_count}` |
 | `POST /api/applicant/analyze` | `{cv_text, jd_text}` | `{candidate, job, match, readiness, summary}` |
 | `POST /api/applicant/roadmap` | `{job, match, timeframe_weeks, hours_per_week}` | `Roadmap` |
 | `POST /api/recruiter/evaluate` | `{jd_text, candidates: [{id, name, cv_text}] (2–5), blind_mode}` | `{job, candidates, recommendation, graph}` |
 
-Bad input returns `422` (or `413` / `415` for uploads) with a readable `detail` message.
+Bad input returns `422` (or `413` / `415` for uploads) with a readable `detail` message. Missing or expired sign-in returns `401`, the wrong role `403`, and too many failed sign-in attempts `429`.
 
 ## Testing
 
@@ -123,24 +161,26 @@ cd frontend && npm run lint
 
 ## Security and production roadmap
 
-This is a hackathon prototype: no authentication, data is held in memory only, and CVs are not stored. Before production it needs auth (JWT and roles), a database, rate limiting, a CV data retention policy, and Docker/CI. See the Production roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#10-production-roadmap).
+Implemented: sign-in with roles (JWT access tokens and rotating refresh tokens in an httpOnly cookie), Argon2 password hashing, an invite code for recruiters, and limits on failed sign-in and sign-up attempts. CVs and job descriptions are not stored; only user accounts are kept (SQLite). Before production it still needs a managed database, a CV data retention policy, HTTPS, and Docker/CI. See the Production roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#10-production-roadmap).
 
 ## Project structure
 
 ```
 backend/app/
-  core/       settings
+  core/       settings, users database (SQLite), tokens, roles, rate limits
   llm/        LLM gateway and prompts
   schemas/    request/response models
   services/   extraction, matching, roadmap, ranking, graph
-  routers/    API endpoints (files, applicant, recruiter)
+  routers/    API endpoints (auth, files, applicant, recruiter)
   parsing/    PDF / DOCX / TXT text extraction
   fallback/   rule-based fallback (skill dictionary)
 frontend/src/
+  auth/       sign-in screen, session, user card
   api/        API client
   types/      TypeScript types mirroring backend schemas
   pages/      applicant/ and recruiter/ workspaces
-  components/ shared UI
+  components/ shared UI and icons
+  theme.css   design tokens (colours, type, spacing, dark mode)
 samples/      demo job description and CVs
 docs/         architecture, screenshots, task lists
 ```
@@ -149,7 +189,7 @@ docs/         architecture, screenshots, task lists
 
 | Developer | Role |
 |---|---|
-| **Yethum Danith** ([@yethumd](https://github.com/yethumd)) | Dev A: LLM gateway, extraction and matching core, Applicant workspace (gap analysis, what-if, roadmap), architecture |
+| **Yethum Danith** ([@yethumd](https://github.com/yethumd)) | Dev A: LLM gateway, extraction and matching core, Applicant workspace (gap analysis, what-if, roadmap), authentication (JWT, roles), UI design system and sidebar, architecture |
 | **Vihanga Abeynayake** ([@vihanga445](https://github.com/vihanga445)) | Dev B: file parsing, fallback skill dictionary, shared UI components, Recruiter workspace (ranking, recommendation, skill graph), README |
 
 ## Team workflow
