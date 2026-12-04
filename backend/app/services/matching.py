@@ -144,7 +144,11 @@ def _evaluate(
     missing: list[MissingSkill],
 ) -> float:
     """Classify one requirement as have / partial / missing and return its credit (1, 0.5, 0)."""
-    skill = _find_skill(normalize(req.name), skills)
+    skill = None
+    for option in (req.name, *req.alternatives):  # "FastAPI or Django": either one fully satisfies it
+        skill = _find_skill(normalize(option), skills)
+        if skill is not None:
+            break
 
     if skill is not None:
         used.add(normalize(skill.name))

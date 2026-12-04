@@ -41,3 +41,13 @@ def test_have_partial_missing_and_score():
 
 def test_empty_job_scores_zero():
     assert match(_candidate(("React", 1)), JobProfile()).match_score == 0
+
+
+def test_any_alternative_fully_satisfies_requirement():
+    job = JobProfile(
+        requirements=[JobRequirement(name="FastAPI", importance="medium", required=True, alternatives=["Django"])]
+    )
+    result = match(_candidate(("Django", 3)), job)
+    assert [(h.requirement, h.skill) for h in result.have] == [("FastAPI", "Django")]
+    assert result.match_score == 100
+    assert result.extra_skills == []

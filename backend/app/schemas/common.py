@@ -81,6 +81,10 @@ class JobRequirement(LLMOutput):
     importance: Importance = "medium"
     required: bool = Field(default=True, description="True = must-have, False = nice-to-have")
     min_years: float | None = None
+    alternatives: list[str] = Field(
+        default_factory=list,
+        description="Other options that fully satisfy this requirement ('FastAPI or Django')",
+    )
     related_skills: list[str] = Field(
         default_factory=list,
         description="Up to 4 skills that partially transfer to this requirement",
