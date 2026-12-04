@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { errorMessage, parseFile } from '../api/client'
-import { ACCEPT_ATTR, checkFile, stripExtension, uid } from './helpers'
+import { ACCEPT_ATTR, checkFile, displayNameFromFile, uid } from './helpers'
 import './components.css'
 
 export interface DocItem {
@@ -62,7 +62,7 @@ export default function MultiDocumentInput({ label, items, onChange, max = 5 }: 
         const { file, id } = job
         try {
           const res = await parseFile(file)
-          push({ id, name: stripExtension(res.data.filename), text: res.data.text })
+          push({ id, name: displayNameFromFile(res.data.filename), text: res.data.text })
           setUploads((prev) => prev.filter((u) => u.id !== id))
         } catch (err) {
           setUploads((prev) => prev.map((u) => (u.id === id ? { ...u, error: errorMessage(err) } : u)))
