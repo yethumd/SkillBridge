@@ -15,7 +15,9 @@ type Mode = 'upload' | 'paste'
 /** One document (CV or JD): upload a PDF/DOCX/TXT file or paste the text. */
 export default function DocumentInput({ label, value, onChange, placeholder }: Props) {
   const [mode, setMode] = useState<Mode>('upload')
-  const [fileName, setFileName] = useState<string | null>(null)
+  // The file name only describes the text while the text is still what the file produced.
+  const [file, setFile] = useState<{ name: string; text: string } | null>(null)
+  const fileName = file && file.text === value ? file.name : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -34,7 +36,7 @@ export default function DocumentInput({ label, value, onChange, placeholder }: P
     try {
       const res = await parseFile(file)
       onChange(res.data.text)
-      setFileName(res.data.filename)
+      setFile({ name: res.data.filename, text: res.data.text })
       setMode('paste') // show the extracted text so it can be checked or edited
     } catch (err) {
       setError(errorMessage(err))
@@ -102,10 +104,7 @@ export default function DocumentInput({ label, value, onChange, placeholder }: P
           className="sb-textarea"
           value={value}
           placeholder={placeholder ?? `Paste the ${label.toLowerCase()} here`}
-          onChange={(e) => {
-            onChange(e.target.value)
-            if (!e.target.value) setFileName(null)
-          }}
+          onChange={(e) => onChange(e.target.value)}
         />
       )}
 
@@ -119,7 +118,7 @@ export default function DocumentInput({ label, value, onChange, placeholder }: P
               className="sb-link-btn"
               onClick={() => {
                 onChange('')
-                setFileName(null)
+                setFile(null)
               }}
             >
               Clear
