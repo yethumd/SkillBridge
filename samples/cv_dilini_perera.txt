@@ -1,0 +1,28 @@
+DILINI PERERA
+Junior Software Engineer
+dilini.perera@example.com | +94 76 000 0303 | Galle, Sri Lanka
+
+ABOUT ME
+Recent computer science graduate with one year of internship experience. Quick learner who enjoys building user-friendly web apps.
+
+EXPERIENCE
+
+Software Engineering Intern - NovaTech (Jan 2025 - Dec 2025)
+- Built React components for an internal HR dashboard
+- Created simple REST endpoints with Python and Flask
+- Wrote SQL queries against a MySQL database
+- Fixed UI bugs and wrote Jest tests for React components
+
+PROJECTS
+Campus Events App (final-year project)
+- React and JavaScript frontend with a Flask API and MySQL database
+- Deployed on a university server; used by 300 students
+
+EDUCATION
+BSc in Computer Science - University of Ruhuna (2021 - 2025), First Class Honours
+
+SKILLS
+React, JavaScript, HTML, CSS, Python, Flask, MySQL, Jest, Git
+
+LANGUAGES
+English, Sinhala

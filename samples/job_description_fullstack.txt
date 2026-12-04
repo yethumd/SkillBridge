@@ -1,0 +1,34 @@
+Full Stack Engineer (React + Python)
+Lumina Health - Colombo, Sri Lanka (Hybrid)
+
+About the role
+Lumina Health builds a patient-scheduling platform used by 120 clinics. We are looking for a Full Stack Engineer to build new features end to end, from React screens to Python APIs, and to help us scale the platform reliably.
+
+What you will do
+- Build responsive web features with React and TypeScript
+- Design and build REST APIs with Python and FastAPI
+- Model data and write efficient queries in PostgreSQL
+- Write automated tests and keep our CI/CD pipelines healthy
+- Deploy and operate services on AWS using Docker
+- Review code and help junior engineers grow
+
+Requirements
+- 3+ years of professional experience with React
+- Strong TypeScript skills
+- 2+ years building backend services with Python (FastAPI or Django)
+- Solid experience with PostgreSQL
+- REST API design
+- Docker
+- Automated testing (pytest, Jest)
+- CI/CD pipelines (GitHub Actions)
+- Experience deploying to AWS
+
+Nice to have
+- Kubernetes
+- GraphQL
+- Redis
+- Terraform (infrastructure as code)
+- Mentoring junior developers
+
+What we offer
+Flexible hybrid work, a yearly learning budget, health insurance and a friendly team that ships every week.
