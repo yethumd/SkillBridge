@@ -123,7 +123,7 @@ cd frontend && npm run lint
 
 ## Security and production roadmap
 
-This is a hackathon prototype: no authentication, data is held in memory only, and CVs are not stored. Before production it needs auth (JWT and roles), a database, rate limiting, a CV data retention policy, and Docker/CI. See the Production roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#production-roadmap).
+This is a hackathon prototype: no authentication, data is held in memory only, and CVs are not stored. Before production it needs auth (JWT and roles), a database, rate limiting, a CV data retention policy, and Docker/CI. See the Production roadmap in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#10-production-roadmap).
 
 ## Project structure
 
