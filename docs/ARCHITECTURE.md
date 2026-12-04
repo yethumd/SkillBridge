@@ -5,6 +5,8 @@ SkillBridge turns unstructured CVs and job descriptions into structured, explain
 - **Applicants:** what they have, what they're missing, and a time-bound plan to close the gap.
 - **Recruiters:** a ranked shortlist, a recommendation with reasoning, and a skill knowledge graph.
 
+Each person signs in with an account of one role, **applicant** or **recruiter**, and sees only that workspace (section 5).
+
 All AI runs through the company-provided `gemma4:26b` model. The one design rule behind everything below:
 
 > **The LLM extracts facts and writes explanations. Code decides.**
@@ -20,6 +22,7 @@ flowchart LR
         UI[React + TypeScript<br/>Applicant · Recruiter]
     end
     subgraph Backend[FastAPI backend]
+        A[Auth<br/>JWT · roles · rate limit]
         R[Routers<br/>files · applicant · recruiter]
         P[Parser<br/>PDF · DOCX · TXT]
         X[Extraction<br/>+ evidence check + cache]
@@ -29,8 +32,12 @@ flowchart LR
         G[LLM gateway]
     end
     LLM[(gemma4:26b<br/>Ollama /api/chat)]
+    DB[(SQLite<br/>users · refresh tokens)]
 
-    UI -->|REST /api, JSON envelope| R
+    UI -->|sign in, register, refresh| A
+    UI -->|REST /api + Bearer token| R
+    R -. role check .-> A
+    A --> DB
     R --> P
     R --> X --> M --> S
     X --> G
@@ -43,6 +50,8 @@ flowchart LR
 | Layer | Path | Responsibility |
 |---|---|---|
 | Frontend | `frontend/src/pages/applicant`, `pages/recruiter`, `components` | Upload or paste documents, show results, what-if simulator, roadmap progress, graph |
+| Frontend auth | `frontend/src/auth/` | Sign-in and registration screens, session restore, token refresh, user menu |
+| Auth | `backend/app/routers/auth.py`, `core/security.py`, `core/users.py`, `core/deps.py` | Registration, login, JWT tokens, role checks, SQLite user store |
 | Routers | `backend/app/routers/` | Validate input (Pydantic), call services, return `ApiResponse[T]` |
 | Parsing | `backend/app/parsing/` | File bytes → clean text; rejects unsupported and scanned files |
 | Extraction | `backend/app/services/extraction.py` | Text → `CandidateProfile` / `JobProfile` via the LLM, with an evidence check and cache |
@@ -217,17 +226,88 @@ Built in code from the match results:
 
 ---
 
-## 5. Security and data handling
+## 5. Authentication, security and data handling
+
+### 5.1 Accounts and roles
+
+**One account has one role**, chosen at registration:
+
+| Role | Who can register | Workspace | API access |
+|---|---|---|---|
+| `applicant` | Anyone: full name, email, password | Applicant (gap analysis, roadmap) | `/api/applicant/*`, `/api/files/parse` |
+| `recruiter` | Only with the company **invite code** (`RECRUITER_INVITE_CODE`), plus a company name | Recruiter (ranking, graph) | `/api/recruiter/*`, `/api/files/parse` |
+
+The role is stored in the database, carried in the signed access token, and **checked by the backend on every request** (`require_role` in `core/deps.py`; the routers are protected where they're registered in `main.py`). The frontend only uses it to decide which workspace to show; hiding a tab is never the protection. The backend reads the role from the database, not from the token, so a changed role takes effect on the next request.
+
+**Registration checks, in order:**
+
+| # | Check | Failure |
+|---|---|---|
+| 1 | At most 5 failed registrations per minute per IP | 429 |
+| 2 | Recruiter: `RECRUITER_INVITE_CODE` is set | 403 "Recruiter registration is closed." |
+| 3 | Recruiter: the invite code matches (`secrets.compare_digest`, timing-safe) | 403 "Invalid recruiter invite code." (no account is created) |
+| 4 | Recruiter: company name, 2–120 characters | 422 |
+| 5 | Full name 2–120 characters; valid email, stored lowercase | 422 |
+| 6 | Password 8–128 characters, with a letter and a number | 422 |
+| 7 | Email not already registered | 409 |
+
+The invite code is a gate at sign-up only; it isn't stored with the user. Changing it in `.env` stops the old code without affecting existing accounts.
+
+### 5.2 Tokens and sessions
+
+| Token | Lifetime | Where it lives | Used for |
+|---|---|---|---|
+| **Access token** (JWT, HS256) | 15 minutes | JavaScript memory only (never localStorage) | `Authorization: Bearer` on every API call |
+| **Refresh token** (JWT, HS256) | 7 days | `sb_refresh` cookie: httpOnly, SameSite=Strict, path `/api/auth`, Secure on HTTPS | Getting a new access token |
+
+Both tokens carry `sub` (user id), `role`, `type`, `iat`, `exp`, `jti` and `iss`; the backend only accepts HS256, checks the type (a refresh token can't be used as an access token), and refuses to start if `JWT_SECRET` is shorter than 32 characters.
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant UI as React (auth module)
+    participant API as FastAPI
+    participant DB as SQLite
+
+    U->>UI: Email + password
+    UI->>API: POST /api/auth/login
+    API->>DB: find user, verify Argon2 hash
+    API->>DB: store refresh token id (jti)
+    API-->>UI: access token (body) + sb_refresh cookie (httpOnly)
+    UI->>API: POST /api/applicant/analyze + Bearer token
+    API->>API: verify token, load user, check role
+    API-->>UI: result
+
+    Note over UI,API: 15 minutes later the access token has expired
+    UI->>API: POST /api/applicant/analyze (old token)
+    API-->>UI: 401
+    UI->>API: POST /api/auth/refresh (cookie sent automatically)
+    API->>DB: refresh token valid and unused? mark it used
+    API-->>UI: new access token + new refresh cookie
+    UI->>API: retry the request with the new token
+```
+
+- **Rotation:** each refresh token works once. Reusing an old one (a sign it may have been stolen) revokes all of that user's sessions.
+- **One refresh at a time:** parallel requests that all get a 401 share a single refresh call, so they never trip the reuse check.
+- **Page reload:** the app calls `/api/auth/refresh` on load, so the user stays signed in for up to 7 days without the token ever touching browser storage.
+- **Logout:** revokes the refresh token in the database and clears the cookie.
+- **Passwords:** hashed with Argon2id (`pwdlib`). A login with an unknown email still runs a hash check, so response time doesn't reveal which emails exist, and both cases return "Invalid email or password."
+- **Brute force:** at most 5 failed logins per minute per email and IP (429).
+- **Demo accounts:** one applicant and one recruiter are created at startup from `.env` (`DEMO_APPLICANT_EMAIL`, `DEMO_RECRUITER_EMAIL`, `DEMO_PASSWORD`).
+
+### 5.3 Security and data handling
 
 | Concern | Handling |
 |---|---|
 | **Prompt injection** in a CV or JD | User text is wrapped in `<cv>`, `<jd>` and `<plan>` tags; the system prompt says to treat it as data and ignore instructions inside it. Even if the model obeys an injected line, scores are computed in code and unsupported skills are dropped by the evidence check |
 | **Hallucinations** | Evidence check; the LLM never produces scores |
 | **Uploads** | Only PDF, DOCX, TXT, MD; maximum 5 MB; checked in the browser and again on the server |
-| **Secrets and config** | `.env` (not committed); `.env.example` documents every variable |
+| **Secrets and config** | `.env` (not committed); `.env.example` documents every variable; `JWT_SECRET` must be at least 32 characters |
+| **XSS and token theft** | The access token is only in memory and the refresh token in an httpOnly cookie, so an injected script can't read either from storage |
+| **CSRF** | The refresh cookie is SameSite=Strict and limited to `/api/auth`; every other endpoint needs the Bearer header, which a cross-site form can't send |
 | **Errors** | Bad input → 422 with a readable message; LLM failures → fallback; unexpected errors never reach the user as a crash |
-| **Personal data** | CVs are processed in memory only; nothing is written to disk or a database |
-| **CORS** | Only the frontend origin (`http://localhost:5173` by default) |
+| **Personal data** | CVs are processed in memory only and never stored. The database holds only accounts (name, email, password hash, role, company) and refresh-token ids |
+| **CORS** | Only the frontend origin (`http://localhost:5173` by default), with credentials allowed for the refresh cookie |
 
 ---
 
@@ -251,6 +331,11 @@ Built in code from the match results:
 | Timeframe too short for all gaps | Roadmap covers the highest-impact gaps and lists what doesn't fit |
 | One CV fails in a 5-CV evaluation | Only that CV uses the fallback; the rest are unaffected |
 | Duplicate candidate ids | 422 with a readable message |
+| Not signed in, or a tampered or expired token | 401; the frontend refreshes once and retries, otherwise shows the login screen |
+| Wrong role (an applicant calls a recruiter endpoint) | 403 "This workspace is for recruiter accounts." |
+| Recruiter sign-up without the right invite code | 403, and no account is created |
+| Password guessing | 429 after 5 failed logins in a minute |
+| Reused (possibly stolen) refresh token | 401, and all of that user's sessions are revoked |
 
 **Try it:** set `LLM_CHAOS_MODE=down` (or `timeout`, `bad_json`) in `.env`, restart the backend, and run either flow. `bad_json` shows the repair path succeeding; `down` and `timeout` show the fallback.
 
@@ -258,27 +343,32 @@ Built in code from the match results:
 
 ## 7. API
 
-Every endpoint (except health) returns the same envelope:
+Every endpoint (except health) returns the same envelope. Everything except `/api/health` and `/api/auth/*` needs `Authorization: Bearer <access token>`.
 
 ```json
 { "data": { ... }, "meta": { "status": "ok | degraded", "warnings": [], "llm_calls": 2 } }
 ```
 
-| Method & path | Request | `data` |
-|---|---|---|
-| `GET /api/health` | none | `{status, model, llm_reachable, chaos_mode}` (no envelope) |
-| `POST /api/files/parse` | multipart `file` | `{filename, text, char_count}` |
-| `POST /api/applicant/analyze` | `{cv_text, jd_text}` | `{candidate, job, match, readiness, summary}` |
-| `POST /api/applicant/roadmap` | `{job, match, timeframe_weeks, hours_per_week}` | `Roadmap` |
-| `POST /api/recruiter/evaluate` | `{jd_text, candidates[2–5], blind_mode}` | `{job, candidates, recommendation, graph}` |
+| Method & path | Who | Request | `data` |
+|---|---|---|---|
+| `GET /api/health` | anyone | none | `{status, model, llm_reachable, chaos_mode}` (no envelope) |
+| `POST /api/auth/register` | anyone | `{full_name, email, password, role, company?, invite_code?}` | `{access_token, token_type, expires_in, user}` + refresh cookie |
+| `POST /api/auth/login` | anyone | `{email, password}` | same as register |
+| `POST /api/auth/refresh` | refresh cookie | none | same as register (rotates the cookie) |
+| `POST /api/auth/logout` | refresh cookie | none | `{ok}` and clears the cookie |
+| `GET /api/auth/me` | signed in | none | `{id, full_name, email, role, company}` |
+| `POST /api/files/parse` | signed in | multipart `file` | `{filename, text, char_count}` |
+| `POST /api/applicant/analyze` | applicant | `{cv_text, jd_text}` | `{candidate, job, match, readiness, summary}` |
+| `POST /api/applicant/roadmap` | applicant | `{job, match, timeframe_weeks, hours_per_week}` | `Roadmap` |
+| `POST /api/recruiter/evaluate` | recruiter | `{jd_text, candidates[2–5], blind_mode}` | `{job, candidates, recommendation, graph}` |
 
-Interactive docs: http://localhost:8000/docs
+Interactive docs: http://localhost:8000/docs (use **Authorize** with an access token from `/api/auth/login`)
 
 ---
 
 ## 8. Testing
 
-- **Backend:** `python -m pytest -q` (88 tests). The real LLM is never called: the gateway is tested with a mocked HTTP transport (retries, repair, truncation, chaos modes) and the services with fixed profiles.
+- **Backend:** `python -m pytest -q` (123 tests). The real LLM is never called: the gateway is tested with a mocked HTTP transport (retries, repair, truncation, chaos modes) and the services with fixed profiles. `test_auth.py` uses a temporary database and covers registration rules, the invite code, login, expired, tampered and wrong-type tokens, role checks, refresh rotation, reuse detection, logout and rate limits; the other tests run as a signed-in user with the right role.
 - **Frontend:** `npm run build` (TypeScript type check) and `npm run lint` (oxlint).
 - **Manual:** sample CVs and a JD in [`samples/`](../samples/README.md), with the expected results.
 
@@ -298,13 +388,13 @@ What we left out on purpose for the challenge, and how we'd add it:
 
 | Area | Plan |
 |---|---|
-| **Authentication** | JWT access tokens (short-lived) + refresh tokens in httpOnly, Secure, SameSite cookies; password hashing with Argon2 or SSO (OAuth2/OIDC) |
-| **Authorisation** | Roles `applicant` and `recruiter`; recruiters see only their own organisation's candidates |
-| **Database** | PostgreSQL for users, profiles, analyses, roadmaps and progress (now in memory and in the browser) |
+| **Accounts** | Email verification, password reset, sign-in with a company identity provider (OAuth2/OIDC SSO) |
+| **Recruiter access** | Single-use, per-email invites that expire (instead of one shared code); admin approval and role changes; organisations, so recruiters see only their own company's candidates |
+| **Database** | PostgreSQL (SQLAlchemy + Alembic migrations) for users, profiles, analyses, roadmaps and progress (now SQLite for accounts, in memory and in the browser for the rest) |
 | **Personal data** | Consent on upload, a retention period with automatic deletion, encryption at rest, the right to delete (GDPR / Sri Lanka PDPA) |
 | **Shared cache** | Redis instead of the in-process cache, so several workers share results |
 | **Long tasks** | A background job queue for 5-CV evaluations, with progress updates |
-| **Abuse protection** | Rate limiting per user and IP, upload virus scanning |
+| **Abuse protection** | Rate limits shared across workers in Redis (now per process), upload virus scanning |
 | **Observability** | Request IDs, structured logs, metrics for LLM latency, retries and fallback rate |
 | **AI quality** | A labelled evaluation set of CVs and JDs to measure extraction accuracy when prompts or models change |
 | **Deployment** | Docker Compose, CI (tests, build, lint on every pull request), HTTPS behind a reverse proxy |
