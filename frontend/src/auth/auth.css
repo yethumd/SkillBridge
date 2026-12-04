@@ -1,38 +1,151 @@
-/* Auth screens (Dev A). Built on the shared sb-* classes and variables, so the app's
-   design changes apply here too. Only layout lives here, prefixed au-. */
+/* Auth screens: split-screen login and the sidebar user card. Prefixed au-. */
+
+.au-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--page);
+}
 
 .au-page {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  background: var(--page);
+}
+
+/* ---------- left: soft brand panel ---------- */
+
+.au-aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s8);
+  padding: 40px 48px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--teal) 14%, transparent) 0%, transparent 60%),
+    radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 65%),
+    var(--accent-soft);
+  border-right: 1px solid var(--border);
+}
+
+.au-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-lg);
+}
+
+.au-logo strong {
+  letter-spacing: -0.02em;
+}
+
+.au-logo-compact {
+  display: none;
+  margin-bottom: var(--s5);
+  font-size: var(--fs-md);
+}
+
+.au-pitch {
+  max-width: 420px;
+}
+
+.au-pitch h2 {
+  margin: 0 0 var(--s3);
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.au-pitch > p {
+  margin: 0 0 var(--s8);
+  font-size: var(--fs-md);
+  color: var(--text-2);
+}
+
+.au-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.au-features li {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+}
+
+.au-features li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.au-features strong {
+  font-weight: 600;
+}
+
+.au-features li > span:last-child > span {
+  color: var(--muted);
+}
+
+.au-feature-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.au-aside-foot {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* ---------- right: the form ---------- */
+
+.au-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: var(--sb-bg-soft);
+  padding: 40px 24px;
 }
 
 .au-card {
   width: 100%;
-  max-width: 440px;
-  background: #fff;
-  border: 1px solid var(--sb-border);
-  border-radius: var(--sb-radius);
-  padding: 28px;
-  box-shadow: 0 8px 24px rgb(17 24 39 / 0.06);
+  max-width: 420px;
 }
 
 .au-brand {
-  text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: var(--s6);
 }
 
 .au-brand h1 {
   margin: 0 0 4px;
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+}
+
+.au-brand p {
+  margin: 0;
+  font-size: var(--fs-sm);
 }
 
 .au-tabs {
   display: flex;
-  margin-bottom: 20px;
+  margin-bottom: var(--s6);
 }
 
 .au-tabs button {
@@ -42,17 +155,13 @@
 .au-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--s4);
 }
 
 .au-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.au-field .sb-input {
-  padding: 8px 10px;
+  gap: 6px;
 }
 
 .au-roles {
@@ -66,84 +175,157 @@
   flex-direction: column;
   gap: 4px;
   text-align: left;
-  padding: 12px;
-  border: 1px solid var(--sb-border);
-  border-radius: var(--sb-radius);
-  background: #fff;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.au-role strong {
+  font-weight: 600;
+}
+
+.au-role-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  border-radius: var(--r-control);
+  background: var(--surface-3);
+  color: var(--muted);
+  transition: inherit;
 }
 
 .au-role:hover {
-  border-color: var(--sb-accent);
+  border-color: var(--border-strong);
 }
 
 .au-role.selected {
-  border-color: var(--sb-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-accent) 25%, transparent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-.au-role:focus-visible {
-  outline: 2px solid var(--sb-accent);
-  outline-offset: 2px;
+.au-role.selected .au-role-icon {
+  background: var(--accent);
+  color: #fff;
 }
 
 .au-submit {
-  padding: 9px 12px;
-  font-size: 0.95rem;
+  width: 100%;
+  margin-top: var(--s1);
 }
 
 .au-demo {
-  margin: 16px 0 0;
-  text-align: center;
+  margin: var(--s6) 0 0;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  line-height: 1.7;
 }
+
+/* ---------- sidebar user card ---------- */
 
 .au-user {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.au-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.au-avatar-applicant {
+  background: var(--good-soft);
+  color: var(--good-text);
+}
+
+.au-avatar-recruiter {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .au-user-text {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.25;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.au-user-name,
+.au-user-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .au-user-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .au-user-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
 }
 
-.au-badge {
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: 999px;
-  color: #fff;
+.au-signout {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
 }
 
-.au-badge-applicant {
-  background: var(--sb-green);
+.au-signout:hover {
+  color: var(--bad-text);
+  background: var(--bad-soft);
 }
 
-.au-badge-recruiter {
-  background: var(--sb-accent);
+/* ---------- small screens: form only ---------- */
+
+@media (max-width: 900px) {
+  .au-page {
+    grid-template-columns: 1fr;
+  }
+
+  .au-aside {
+    display: none;
+  }
+
+  .au-logo-compact {
+    display: flex;
+  }
+
+  .au-main {
+    align-items: flex-start;
+    padding-top: 48px;
+  }
 }
 
 @media (max-width: 480px) {
   .au-roles {
     grid-template-columns: 1fr;
-  }
-
-  .au-card {
-    padding: 20px;
   }
 }

@@ -1,5 +1,7 @@
 # Dev B: Phase 4 (Modern UI)
 
+> **Update:** the UI modernisation moved to Dev A (branch `feat/ui-ocean-mist`, theme "Ocean mist": sidebar, tokens in `src/theme.css`, all screens restyled, dark mode). Sections 1–5 below are done or no longer needed; see the ownership table in [CLAUDE.md](../../CLAUDE.md). The demo and fresh-clone checks at the end still apply to both of us.
+
 **Time box:** about 75 minutes. **Branches:** `chore/cleanup`, `feat/ui-design-system`, `feat/ui-recruiter`, `feat/ui-applicant`, `feat/ui-auth-header`
 
 Read [CLAUDE.md](../../CLAUDE.md) first, then update:

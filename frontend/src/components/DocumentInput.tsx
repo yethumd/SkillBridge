@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type DragEvent } from 'react'
 import { errorMessage, parseFile } from '../api/client'
 import { ACCEPT_ATTR, checkFile } from './helpers'
+import { IconFile, IconUpload } from './icons'
 import './components.css'
 
 interface Props {
@@ -92,7 +93,12 @@ export default function DocumentInput({ label, value, onChange, placeholder }: P
             'Reading file…'
           ) : (
             <>
-              Drag a file here or <strong>choose a file</strong>
+              <span className="sb-dropzone-icon">
+                <IconUpload />
+              </span>
+              <span>
+                Drag a file here or <strong>choose a file</strong>
+              </span>
               <div className="sb-hint">PDF, DOCX or TXT, up to 5 MB</div>
             </>
           )}
@@ -110,7 +116,12 @@ export default function DocumentInput({ label, value, onChange, placeholder }: P
 
       {(fileName || value) && !error && (
         <div className="sb-file-info">
-          {fileName && <span>📄 {fileName}</span>}
+          {fileName && (
+            <span>
+              <IconFile size={14} />
+              {fileName}
+            </span>
+          )}
           <span className="sb-hint">{value.length.toLocaleString()} characters</span>
           {value && (
             <button

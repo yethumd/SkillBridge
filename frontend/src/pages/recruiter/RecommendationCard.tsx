@@ -1,3 +1,4 @@
+import { IconSparkle } from '../../components/icons'
 import ScoreBadge from '../../components/ScoreBadge'
 import type { CandidateEvaluation, Recommendation } from '../../types/recruiter'
 
@@ -8,10 +9,11 @@ interface Props {
 
 export default function RecommendationCard({ recommendation, top }: Props) {
   return (
-    <div className="rc-card rc-recommendation">
+    <div id="rc-recommendation" className="rc-card rc-recommendation">
       {top && <ScoreBadge score={top.overall_score} label="Overall" />}
       <div className="rc-recommendation-body">
         <div className="rc-eyebrow">
+          <IconSparkle size={14} />
           Recommendation
           {recommendation.source === 'fallback' && <span className="rc-tag">from scores</span>}
         </div>

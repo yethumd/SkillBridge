@@ -1,0 +1,135 @@
+/* SkillBridge design tokens: "Ocean mist". Soft, minimal, one accent.
+   Every colour, size and radius in the app comes from here, so a change here changes the whole app.
+   Dark mode swaps the same tokens (see the bottom of the file). */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --page: #f4f7fa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc; /* inset areas: inputs, table hovers, code */
+  --surface-3: #eef2f7; /* tracks, segmented controls */
+  --border: #e2e8f0;
+  --border-strong: #d5dee9;
+
+  /* Text */
+  --text: #1b2430;
+  --text-2: #334155;
+  --muted: #64748b;
+  --placeholder: #94a3b8;
+
+  /* Accent (one per screen for the main action) */
+  --accent: #2f6fdb;
+  --accent-hover: #255fc2;
+  --accent-soft: #e8f0fc;
+  --accent-text: #1d4e9e;
+  --accent-ring: rgb(47 111 219 / 0.28);
+  --teal: #14a3a0;
+
+  /* Status: have / partial / missing, and scores */
+  --good: #14a3a0;
+  --good-soft: #e3f6f5;
+  --good-text: #0e6e6c;
+  --warn: #d9922e;
+  --warn-soft: #fdf4e3;
+  --warn-text: #8a5a0b;
+  --bad: #d64545;
+  --bad-soft: #fdecec;
+  --bad-text: #a12b2b;
+
+  /* Type */
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+
+  /* Space (4px grid) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+
+  /* Shape */
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-pill: 999px;
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(16 24 40 / 0.1);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 150ms;
+  --t-med: 200ms;
+
+  /* Layout */
+  --sidebar-w: 248px;
+
+  /* Legacy names used by older component styles, kept as aliases */
+  --sb-border: var(--border);
+  --sb-muted: var(--muted);
+  --sb-bg-soft: var(--surface-2);
+  --sb-accent: var(--accent);
+  --sb-green: var(--good);
+  --sb-amber: var(--warn);
+  --sb-red: var(--bad);
+  --sb-radius: var(--r-card);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --page: #0e141b;
+    --surface: #151d27;
+    --surface-2: #1a2430;
+    --surface-3: #212d3b;
+    --border: #253141;
+    --border-strong: #2f3d50;
+
+    --text: #e6edf5;
+    --text-2: #c7d2de;
+    --muted: #94a3b8;
+    --placeholder: #64748b;
+
+    --accent: #5b8fea;
+    --accent-hover: #74a1ee;
+    --accent-soft: #1a2a44;
+    --accent-text: #a9c6f5;
+    --accent-ring: rgb(91 143 234 / 0.35);
+    --teal: #3cc4c0;
+
+    --good: #3cc4c0;
+    --good-soft: #10302f;
+    --good-text: #7fdcd9;
+    --warn: #e8ae55;
+    --warn-soft: #33270f;
+    --warn-text: #f0c87f;
+    --bad: #ec6b6b;
+    --bad-soft: #3a1b1d;
+    --bad-text: #f5a3a3;
+
+    --shadow-soft: none;
+    --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

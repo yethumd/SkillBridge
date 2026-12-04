@@ -9,14 +9,19 @@ interface Props {
   onSelect: (candidateId: string | null) => void
 }
 
+// Ocean mist palette; the graph canvas can't read CSS variables, so colours are listed here.
 const COLORS = {
-  job: '#111827',
-  candidate: '#2563eb',
-  requirement: '#ea580c',
-  uncovered: '#dc2626',
-  extra: '#9ca3af',
-  domain: '#16a34a',
+  job: '#1D4E9E',
+  candidate: '#2F6FDB',
+  requirement: '#14A3A0',
+  uncovered: '#D64545',
+  extra: '#A5B4C8',
+  domain: '#D9922E',
 }
+
+const DARK = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches
+const INK = DARK ? '#C7D2DE' : '#334155'
+const LINE = DARK ? '#2F3D50' : '#D5DEE9'
 
 function kind(n: GraphNode): keyof typeof COLORS {
   if (n.type !== 'skill') return n.type
@@ -40,7 +45,8 @@ const STYLESHEET: StylesheetJson = [
       height: 'data(size)',
       'background-color': 'data(color)',
       'font-size': 10,
-      color: '#374151',
+      color: INK,
+      'font-family': 'Manrope, system-ui, sans-serif',
       'text-valign': 'bottom',
       'text-margin-y': 4,
       'text-wrap': 'ellipsis',
@@ -52,23 +58,23 @@ const STYLESHEET: StylesheetJson = [
   { selector: 'node[type = "job"]', style: { shape: 'round-rectangle', 'font-weight': 'bold', 'font-size': 12 } },
   { selector: 'node[type = "candidate"]', style: { 'font-weight': 'bold', 'font-size': 12 } },
   { selector: 'node[type = "domain"]', style: { shape: 'diamond' } },
-  { selector: 'node[?required]', style: { 'border-width': 2, 'border-color': '#7c2d12' } },
+  { selector: 'node[?required]', style: { 'border-width': 2, 'border-color': '#0E6E6C' } },
   {
     selector: 'edge',
     style: {
       width: 1.5,
-      'line-color': '#d1d5db',
+      'line-color': LINE,
       'curve-style': 'bezier',
       'target-arrow-shape': 'none',
       opacity: 0.8,
     },
   },
-  { selector: 'edge[relation = "has"]', style: { 'line-color': '#93c5fd' } },
-  { selector: 'edge[relation = "partial"]', style: { 'line-color': '#93c5fd', 'line-style': 'dashed' } },
-  { selector: 'edge[relation = "requires"]', style: { 'line-color': '#fdba74' } },
-  { selector: 'edge[relation = "in_domain"]', style: { 'line-color': '#bbf7d0', width: 1 } },
+  { selector: 'edge[relation = "has"]', style: { 'line-color': '#9DBCEF' } },
+  { selector: 'edge[relation = "partial"]', style: { 'line-color': '#9DBCEF', 'line-style': 'dashed' } },
+  { selector: 'edge[relation = "requires"]', style: { 'line-color': '#8FD6D4' } },
+  { selector: 'edge[relation = "in_domain"]', style: { 'line-color': '#F0D2A4', width: 1 } },
   { selector: '.faded', style: { opacity: 0.12 } },
-  { selector: 'node.focus', style: { 'border-width': 4, 'border-color': '#1d4ed8' } },
+  { selector: 'node.focus', style: { 'border-width': 4, 'border-color': '#9DBCEF' } },
   { selector: 'edge.focus', style: { width: 3, opacity: 1 } },
 ]
 
@@ -140,7 +146,7 @@ export default function SkillGraphView({ graph, selected, onSelect }: Props) {
 
   return (
     <div className="rc-card">
-      <div className="rc-graph-header">
+      <div className="rc-graph-header rc-card-head">
         <h3>Skill knowledge graph</h3>
         <div className="rc-legend">
           {LEGEND.map(([k, label]) => (

@@ -8,8 +8,8 @@ Two developers work in parallel, each with their own Claude Code session. **The 
 
 | Role | Developer | Focus |
 |---|---|---|
-| **Dev A** | @yethumd | LLM core (gateway, extraction, matching), **Applicant** side |
-| **Dev B** | teammate | File parsing, fallback dictionary, shared UI components, **Recruiter** side, README |
+| **Dev A** | @yethumd | LLM core (gateway, extraction, matching), **Applicant** side, authentication, **frontend look** (theme, app shell, shared components) |
+| **Dev B** | teammate | File parsing, fallback dictionary, **Recruiter** side, README |
 
 Before you start, ask the user which developer they are if it isn't clear. Each developer's current tasks are in `docs/tasks/`.
 
@@ -24,7 +24,7 @@ Only edit files owned by the developer you are working for. **If a task needs a 
 | `backend/app/schemas/common.py` | Dev A | **Shared contract.** Changes need both developers' agreement. |
 | `backend/app/services/extraction.py`, `matching.py` | Dev A | **Shared core.** Call them; don't edit them. |
 | `backend/app/schemas/applicant.py`, `routers/applicant.py`, `services/roadmap.py` | Dev A | |
-| `frontend/src/pages/applicant/`, `frontend/src/types/applicant.ts` | Dev A | **Phase 4 exception:** Dev B may make visual-only changes (markup, `applicant.css`); no logic changes. |
+| `frontend/src/pages/applicant/`, `frontend/src/types/applicant.ts` | Dev A | |
 | `backend/app/routers/auth.py`, `schemas/auth.py`, `core/security.py`, `core/users.py`, `core/deps.py`, `tests/conftest.py` | Dev A | Authentication. Other routers are protected in `main.py`, not in their own files. |
 | `frontend/src/auth/`, `frontend/src/main.tsx` (phase 4) | Dev A | Login screen, session, `UserMenu`, `useAuth()`. Dev B uses the exports, doesn't edit. |
 | `docs/ARCHITECTURE.md` | Dev A | |
@@ -32,9 +32,10 @@ Only edit files owned by the developer you are working for. **If a task needs a 
 | `backend/app/fallback/` | Dev B | |
 | `backend/app/schemas/recruiter.py`, `routers/recruiter.py`, `services/ranking.py`, `services/graph.py` | Dev B | |
 | `backend/app/llm/prompts/recruiter_*.txt` | Dev B | New prompt files only; load them with `load_prompt()`. |
-| `frontend/src/App.tsx`, `App.css`, `index.css`, `main.tsx` | Dev B | |
-| `frontend/src/api/`, `frontend/src/components/`, `frontend/src/types/common.ts` | Dev B | **Shared UI.** Dev A uses these components but doesn't edit them. |
-| `frontend/src/pages/recruiter/`, `frontend/src/types/recruiter.ts` | Dev B | |
+| `frontend/src/theme.css`, `index.css`, `App.tsx`, `App.css`, `index.html`, `public/favicon.svg` | Dev A | **Design system** ("Ocean mist"): every colour, size and radius is a token in `theme.css`. Use the tokens, never raw colours. |
+| `frontend/src/components/` | Dev A | **Shared UI** (fields, buttons, banners, loader, icons, sidebar nav). Dev B uses them; ask before changing. |
+| `frontend/src/api/`, `frontend/src/types/common.ts` | Dev B | |
+| `frontend/src/pages/recruiter/`, `frontend/src/types/recruiter.ts` | Dev B | Dev A owns the look (`recruiter.css`, markup); Dev B owns the logic. |
 | `README.md` | Dev B | |
 | `backend/tests/test_<module>.py` | Owner of `<module>` | One test file per module, so tests never conflict. |
 | `.env.example`, `.gitignore` | Dev A | New settings go here with a comment. |

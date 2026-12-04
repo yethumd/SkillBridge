@@ -9,7 +9,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const { status } = useAuth()
   if (status === 'loading') {
     return (
-      <div className="au-page">
+      <div className="au-loading">
         <Loader message="Restoring your session…" />
       </div>
     )
