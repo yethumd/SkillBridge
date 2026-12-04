@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { errorMessage } from '../../api/client'
+import Loader from '../../components/Loader'
+import StatusBanner from '../../components/StatusBanner'
 import type { ResponseMeta } from '../../types/common'
 import type { GapAnalysis, Roadmap } from '../../types/applicant'
 import { generateRoadmap } from './applicantApi'
-import Notice from './Notice'
 
 const TIMEFRAMES = [
   { label: '4 weeks', weeks: 4 },
@@ -138,8 +139,8 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
         </button>
       </div>
 
-      {loading && <p className="muted ap-loading">Building your plan… this can take up to a minute.</p>}
-      <Notice meta={meta} error={error} />
+      {loading && <Loader message="Building your plan… this can take up to a minute." />}
+      {!loading && <StatusBanner meta={meta ?? undefined} error={error} />}
 
       {roadmap && !loading && (
         <div className="ap-roadmap">

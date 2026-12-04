@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { errorMessage } from '../../api/client'
+import Loader from '../../components/Loader'
+import StatusBanner from '../../components/StatusBanner'
 import type { ApiResponse } from '../../types/common'
 import type { GapAnalysis } from '../../types/applicant'
 import AnalysisForm from './AnalysisForm'
 import { analyze } from './applicantApi'
 import GapView from './GapView'
-import Notice from './Notice'
 import RoadmapPanel from './RoadmapPanel'
 import WhatIfSimulator from './WhatIfSimulator'
 import './applicant.css'
@@ -43,10 +44,19 @@ export default function ApplicantDashboard() {
 
       <AnalysisForm cv={cv} jd={jd} onCvChange={setCv} onJdChange={setJd} onSubmit={runAnalysis} loading={loading} />
 
-      {loading && <p className="muted ap-loading">Reading your CV and the job description… this can take up to a minute.</p>}
-      <Notice meta={loading ? null : result?.meta} error={error} />
+      {loading && <Loader message="Reading your CV and the job description… this can take up to a minute." />}
+      {!loading && <StatusBanner meta={result?.meta} error={error} />}
 
-      {result && !loading && (
+      {result && !loading && result.data.job.requirements.length === 0 && (
+        <div className="ap-card ap-empty">
+          <h4>No requirements found in the job description</h4>
+          <p className="muted">
+            Check that the second box contains a job description (with skills or qualifications), then analyze again.
+          </p>
+        </div>
+      )}
+
+      {result && !loading && result.data.job.requirements.length > 0 && (
         <div className="ap-results" key={runId}>
           <GapView analysis={result.data} />
           <WhatIfSimulator match={result.data.match} />
