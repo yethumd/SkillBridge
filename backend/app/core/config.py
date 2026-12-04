@@ -29,6 +29,22 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     max_upload_mb: int = 5
 
+    # Authentication
+    jwt_secret: str = ""  # required, at least 32 characters (checked at startup)
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    cookie_secure: bool = False  # true when served over HTTPS
+    auth_db_path: str = "backend/data/skillbridge.db"  # relative to the repo root
+    recruiter_invite_code: str = ""  # empty = recruiter sign-up closed
+    demo_applicant_email: str = ""
+    demo_recruiter_email: str = ""
+    demo_password: str = ""
+
+    @property
+    def auth_db_file(self) -> Path:
+        path = Path(self.auth_db_path)
+        return path if path.is_absolute() else REPO_ROOT / path
+
 
 @lru_cache
 def get_settings() -> Settings:
