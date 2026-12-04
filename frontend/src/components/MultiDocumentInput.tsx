@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { errorMessage, parseFile } from '../api/client'
 import { ACCEPT_ATTR, checkFile, displayNameFromFile, uid } from './helpers'
+import { IconUpload } from './icons'
 import './components.css'
 
 export interface DocItem {
@@ -122,7 +123,12 @@ export default function MultiDocumentInput({ label, items, onChange, max = 5 }: 
           `Maximum of ${max} documents reached`
         ) : (
           <>
-            Drag several files here or <strong>choose files</strong>
+            <span className="sb-dropzone-icon">
+              <IconUpload />
+            </span>
+            <span>
+              Drag several files here or <strong>choose files</strong>
+            </span>
             <div className="sb-hint">PDF, DOCX or TXT, up to 5 MB each</div>
           </>
         )}

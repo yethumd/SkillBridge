@@ -27,7 +27,7 @@ const NOT_A_NAME = new Set(['cv', 'resume', 'résumé', 'curriculum', 'vitae', '
 export function displayNameFromFile(filename: string): string {
   const base = stripExtension(filename)
   const words = base
-    .split(/[\s_.\-]+/)
+    .split(/[\s_.-]+/)
     .filter((w) => w && !NOT_A_NAME.has(w.toLowerCase()) && /\p{L}/u.test(w))
     .map((w) => (w === w.toLowerCase() || w === w.toUpperCase() ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w))
   return words.join(' ') || base
