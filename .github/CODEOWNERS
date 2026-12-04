@@ -1,21 +1,21 @@
 # Replace the placeholders with your real GitHub usernames.
-# @yethumd = Dev A (LLM core + applicant side), @DEV_B = Dev B (parsing, shared UI + recruiter side).
+# @yethumd = Dev A (LLM core + applicant side), @vihanga445 = Dev B (parsing, shared UI + recruiter side).
 
 /backend/app/core/              @yethumd
 /backend/app/llm/               @yethumd
 /backend/app/schemas/common.py  @yethumd
 /backend/app/services/          @yethumd
-/backend/app/services/ranking.py  @DEV_B
-/backend/app/services/graph.py    @DEV_B
-/backend/app/schemas/recruiter.py @DEV_B
-/backend/app/schemas/files.py     @DEV_B
+/backend/app/services/ranking.py  @vihanga445
+/backend/app/services/graph.py    @vihanga445
+/backend/app/schemas/recruiter.py @vihanga445
+/backend/app/schemas/files.py     @vihanga445
 /backend/app/routers/applicant.py   @yethumd
-/backend/app/routers/recruiter.py   @DEV_B
-/backend/app/routers/files.py       @DEV_B
-/backend/app/parsing/           @DEV_B
-/backend/app/fallback/          @DEV_B
-/frontend/                      @DEV_B
+/backend/app/routers/recruiter.py   @vihanga445
+/backend/app/routers/files.py       @vihanga445
+/backend/app/parsing/           @vihanga445
+/backend/app/fallback/          @vihanga445
+/frontend/                      @vihanga445
 /frontend/src/pages/applicant/  @yethumd
-/frontend/src/pages/recruiter/  @DEV_B
+/frontend/src/pages/recruiter/  @vihanga445
 /docs/                          @yethumd
-/README.md                      @DEV_B
+/README.md                      @vihanga445
