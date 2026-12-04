@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { checkHealth } from './api/client'
+import { UserMenu, useAuth } from './auth'
 import ApplicantDashboard from './pages/applicant/ApplicantDashboard'
 import RecruiterDashboard from './pages/recruiter/RecruiterDashboard'
 import type { Health } from './types/common'
 import './App.css'
-
-type Role = 'applicant' | 'recruiter'
 
 // null = API unreachable, undefined = first check still running
 type HealthState = Health | null | undefined
@@ -25,7 +24,9 @@ function statusOf(health: HealthState): { className: string; text: string; title
 }
 
 export default function App() {
-  const [role, setRole] = useState<Role>('applicant')
+  // The workspace comes from the signed-in account; the backend enforces the same rule.
+  const { user } = useAuth()
+  const role = user?.role ?? 'applicant'
   const [health, setHealth] = useState<HealthState>(undefined)
 
   useEffect(() => {
@@ -45,18 +46,11 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>SkillBridge</h1>
-        <nav className="role-switch" aria-label="Workspace">
-          <button className={role === 'applicant' ? 'active' : ''} onClick={() => setRole('applicant')}>
-            Applicant
-          </button>
-          <button className={role === 'recruiter' ? 'active' : ''} onClick={() => setRole('recruiter')}>
-            Recruiter
-          </button>
-        </nav>
         <span className={`status ${status.className}`} title={status.title} role="status">
           {status.text}
           {health && health.chaos_mode !== 'off' && <span className="chaos-tag">chaos: {health.chaos_mode}</span>}
         </span>
+        <UserMenu />
       </header>
 
       <main>{role === 'applicant' ? <ApplicantDashboard /> : <RecruiterDashboard />}</main>

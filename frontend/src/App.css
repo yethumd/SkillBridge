@@ -18,29 +18,6 @@
   margin: 0;
 }
 
-.role-switch {
-  display: flex;
-  gap: 4px;
-  background: #f3f4f6;
-  padding: 4px;
-  border-radius: 8px;
-}
-
-.role-switch button {
-  border: 0;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  font: inherit;
-}
-
-.role-switch button.active {
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
-  font-weight: 600;
-}
-
 .status {
   margin-left: auto;
   font-size: 0.85rem;
