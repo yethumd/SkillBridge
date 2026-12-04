@@ -52,6 +52,7 @@ export interface JobRequirement {
   importance: Importance
   required: boolean
   min_years: number | null
+  alternatives: string[] // other options that fully satisfy it ("FastAPI or Django")
   related_skills: string[]
 }
 
