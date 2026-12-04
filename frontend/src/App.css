@@ -68,3 +68,33 @@
 .muted {
   color: #6b7280;
 }
+
+.status.degraded::before {
+  background: #d97706;
+}
+
+.status.degraded {
+  color: #92400e;
+}
+
+.chaos-tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.75rem;
+}
+
+.recruiter-inputs {
+  display: grid;
+  gap: 28px;
+  margin: 20px 0;
+}
+
+@media (min-width: 960px) {
+  .recruiter-inputs {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
