@@ -21,6 +21,18 @@ export function stripExtension(name: string): string {
   return dot > 0 ? name.slice(0, dot) : name
 }
 
+const NOT_A_NAME = new Set(['cv', 'resume', 'résumé', 'curriculum', 'vitae', 'final', 'updated', 'new', 'latest'])
+
+/** A readable candidate name from a file name: "cv_amaya_fernando.pdf" -> "Amaya Fernando". */
+export function displayNameFromFile(filename: string): string {
+  const base = stripExtension(filename)
+  const words = base
+    .split(/[\s_.\-]+/)
+    .filter((w) => w && !NOT_A_NAME.has(w.toLowerCase()) && /\p{L}/u.test(w))
+    .map((w) => (w === w.toLowerCase() || w === w.toUpperCase() ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w))
+  return words.join(' ') || base
+}
+
 /** Colour for a 0-100 score: green ≥ 75, amber ≥ 50, red otherwise. */
 export function scoreColor(score: number): string {
   if (score >= 75) return 'var(--sb-green)'
