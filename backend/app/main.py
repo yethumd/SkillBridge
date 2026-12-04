@@ -1,8 +1,13 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.llm import gateway
 from app.routers import applicant, files, recruiter
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 settings = get_settings()
 
@@ -26,5 +31,10 @@ app.include_router(recruiter.router)
 
 
 @app.get("/api/health", tags=["health"])
-def health() -> dict:
-    return {"status": "ok", "model": settings.llm_model}
+async def health() -> dict:
+    return {
+        "status": "ok",
+        "model": settings.llm_model,
+        "llm_reachable": await gateway.ping(),
+        "chaos_mode": settings.llm_chaos_mode,
+    }
