@@ -13,13 +13,13 @@ Fictional job description and CVs for demos and manual testing. All people, comp
 
 ## Results observed (gemma4:26b, December 2026)
 
-AI output can vary slightly between runs.
+AI output can vary slightly between runs. Recruiter ranking on the same files: Amaya #1 (86 overall), Ravi #2 (45), Dilini #3 (26); Terraform is the only requirement nobody covers.
 
 | CV | Match | Must-haves | Readiness |
 |---|---|---|---|
-| Amaya Fernando | 89% | 92% | Apply now |
-| Ravi Kumar | 35% | 33% | Upskill first |
-| Dilini Perera | 31% | 33% | Upskill first |
+| Amaya Fernando | 92% | 96% | Apply now |
+| Ravi Kumar | 30% | 29% | Upskill first |
+| Dilini Perera | 30% | 33% | Upskill first |
 
 ## Demo flows
 
