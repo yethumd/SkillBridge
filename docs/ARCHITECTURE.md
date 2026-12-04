@@ -245,6 +245,7 @@ Built in code from the match results:
 | Scanned (image-only) PDF | Readable error asking for a text PDF or pasted text |
 | Unsupported file type or over 5 MB | Rejected in the browser and by the API |
 | Document isn't a CV or JD (e.g. a recipe) | Warning when the model says so *and* fewer than 3 skills or requirements were found |
+| CV and job description swapped | Detected from the document structure (headings like "Requirements" vs. "Education", emails, date ranges): "Did you swap the CV and the job description?" |
 | JD with no clear requirements | Warning, plus an empty-state message in the UI |
 | Prompt injection ("ignore previous instructions…") | Treated as data; scores are calculated in code |
 | Timeframe too short for all gaps | Roadmap covers the highest-impact gaps and lists what doesn't fit |

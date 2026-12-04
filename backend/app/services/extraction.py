@@ -48,7 +48,33 @@ _BASIC_SKILLS = [
 ]
 
 # Cache successful LLM extractions by content hash: same document -> same, instant result.
-_cache: dict[str, CandidateProfile | JobProfile] = {}
+# The warnings are cached too, so a repeat request shows the same warnings.
+_cache: dict[str, tuple[CandidateProfile | JobProfile, list[str]]] = {}
+
+# Section headings and phrases typical of each document type. They catch a CV and a job
+# description pasted into each other's boxes, which the LLM flag alone can't (a swapped
+# document is still full of skills).
+_JD_MARKERS = [
+    r"\babout the (role|job|position)\b",
+    r"\bresponsibilities\b",
+    r"\brequirements\b",
+    r"\bqualifications\b",
+    r"\bwe('re| are) looking for\b",
+    r"\bwhat you('ll| will) do\b",
+    r"\bnice[ -]to[ -]have\b",
+    r"\b(what we offer|we offer|benefits)\b",
+    r"\bthe ideal candidate\b",
+    r"\b(how to apply|apply now)\b",
+]
+_CV_MARKERS = [
+    r"^\s*(work |professional )?experience\s*:?\s*$",
+    r"^\s*education\s*:?\s*$",
+    r"^\s*(certifications?|projects|references|languages)\s*:?\s*$",
+    r"\b(curriculum vitae|resume|résumé)\b",
+    r"[\w.+-]+@[\w-]+\.[\w.]+",  # email address
+    r"\b(19|20)\d{2}\s*[-–]\s*((19|20)\d{2}|present)\b",  # date range such as 2019 - 2022
+]
+MIN_MARKERS = 2
 
 
 class InputError(ValueError):
@@ -77,6 +103,20 @@ def _mentions(term: str, squashed_text: str) -> bool:
     """Whole-word, case-insensitive check (so 'Go' doesn't match 'good')."""
     term = _squash(term)
     return bool(term) and re.search(rf"(?<![\w]){re.escape(term)}(?![\w])", squashed_text) is not None
+
+
+def _count_markers(patterns: list[str], text: str) -> int:
+    return sum(1 for p in patterns if re.search(p, text, flags=re.IGNORECASE | re.MULTILINE))
+
+
+def looks_like(text: str) -> str | None:
+    """'cv', 'jd' or None (unclear), from the document's structure rather than the LLM."""
+    jd, cv = _count_markers(_JD_MARKERS, text), _count_markers(_CV_MARKERS, text)
+    if jd >= MIN_MARKERS and jd > cv:
+        return "jd"
+    if cv >= MIN_MARKERS and cv > jd:
+        return "cv"
+    return None
 
 
 def _keyword_skills(text: str) -> list[str]:
@@ -133,9 +173,14 @@ async def extract_candidate(cv_text: str) -> tuple[CandidateProfile, ResponseMet
     meta = ResponseMeta()
     text = _prepare(cv_text, "CV", meta)
 
+    if looks_like(text) == "jd":
+        meta.warnings.append("The CV looks like a job description. Did you swap the CV and the job description?")
+
     cache_key = _key("cv", text)
-    if isinstance(cached := _cache.get(cache_key), CandidateProfile):
-        return cached, meta
+    if (cached := _cache.get(cache_key)) and isinstance(cached[0], CandidateProfile):
+        meta.warnings.extend(cached[1])
+        return cached[0], meta
+    warnings_before = len(meta.warnings)
 
     try:
         result = await call_llm(
@@ -164,9 +209,9 @@ async def extract_candidate(cv_text: str) -> tuple[CandidateProfile, ResponseMet
         skills=_verify_skills(data, text, meta),
     )
     # The model's yes/no flag alone is unreliable; only warn when little was extracted too.
-    if not data.is_cv and len(profile.skills) < MIN_ITEMS_FOR_VALID_DOC:
+    if not data.is_cv and len(profile.skills) < MIN_ITEMS_FOR_VALID_DOC and looks_like(text) != "jd":
         meta.warnings.append("This document doesn't look like a CV. Results may be unreliable.")
-    _cache[cache_key] = profile
+    _cache[cache_key] = (profile, meta.warnings[warnings_before:])
     return profile, meta
 
 
@@ -186,9 +231,14 @@ async def extract_job(jd_text: str) -> tuple[JobProfile, ResponseMeta]:
     meta = ResponseMeta()
     text = _prepare(jd_text, "job description", meta)
 
+    if looks_like(text) == "cv":
+        meta.warnings.append("The job description looks like a CV. Did you swap the CV and the job description?")
+
     cache_key = _key("jd", text)
-    if isinstance(cached := _cache.get(cache_key), JobProfile):
-        return cached, meta
+    if (cached := _cache.get(cache_key)) and isinstance(cached[0], JobProfile):
+        meta.warnings.extend(cached[1])
+        return cached[0], meta
+    warnings_before = len(meta.warnings)
 
     try:
         result = await call_llm(
@@ -220,7 +270,7 @@ async def extract_job(jd_text: str) -> tuple[JobProfile, ResponseMeta]:
                 req.model_copy(update={"alternatives": alternatives, "related_skills": req.related_skills[:4]})
             )
 
-    if not data.is_job_description and len(requirements) < MIN_ITEMS_FOR_VALID_DOC:
+    if not data.is_job_description and len(requirements) < MIN_ITEMS_FOR_VALID_DOC and looks_like(text) != "cv":
         meta.warnings.append("This text doesn't look like a job description. Results may be unreliable.")
     if not requirements:
         meta.warnings.append("No clear requirements were found in the job description.")
@@ -231,5 +281,5 @@ async def extract_job(jd_text: str) -> tuple[JobProfile, ResponseMeta]:
         domain=data.domain,
         requirements=requirements,
     )
-    _cache[cache_key] = profile
+    _cache[cache_key] = (profile, meta.warnings[warnings_before:])
     return profile, meta
