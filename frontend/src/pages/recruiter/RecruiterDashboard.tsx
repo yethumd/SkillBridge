@@ -88,7 +88,7 @@ export default function RecruiterDashboard() {
             recommendation={result.recommendation}
             top={result.candidates.find((c) => c.id === result.recommendation.candidate_id)}
           />
-          <RankingTable candidates={result.candidates} highlighted={selected} />
+          <RankingTable candidates={result.candidates} job={result.job} highlighted={selected} />
           <div className="rc-graph-grid">
             <SkillGraphView graph={result.graph} selected={selected} onSelect={setSelected} />
             <InsightsPanel insights={result.graph.insights} />

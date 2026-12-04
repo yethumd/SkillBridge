@@ -1,11 +1,24 @@
 import { Fragment, useState } from 'react'
 import ScoreBadge from '../../components/ScoreBadge'
 import { scoreColor } from '../../components/helpers'
+import type { JobProfile } from '../../types/common'
 import type { CandidateEvaluation } from '../../types/recruiter'
 
 interface Props {
   candidates: CandidateEvaluation[]
+  job: JobProfile
   highlighted: string | null
+}
+
+type Label = (requirement: string) => string
+
+/** "FastAPI" -> "FastAPI (or Django)" when the job accepts alternatives. */
+function requirementLabeler(job: JobProfile): Label {
+  const alternatives = new Map(job.requirements.map((r) => [r.name, r.alternatives ?? []]))
+  return (name) => {
+    const alts = alternatives.get(name) ?? []
+    return alts.length ? `${name} (or ${alts.join(' or ')})` : name
+  }
 }
 
 function Bar({ label, value }: { label: string; value: number }) {
@@ -20,7 +33,7 @@ function Bar({ label, value }: { label: string; value: number }) {
   )
 }
 
-function Details({ c }: { c: CandidateEvaluation }) {
+function Details({ c, label }: { c: CandidateEvaluation; label: Label }) {
   const { have, partial, missing } = c.match
   return (
     <div className="rc-details">
@@ -29,7 +42,7 @@ function Details({ c }: { c: CandidateEvaluation }) {
         <ul>
           {have.map((m) => (
             <li key={m.requirement}>
-              <span className="rc-chip rc-chip-have">{m.requirement}</span>
+              <span className="rc-chip rc-chip-have">{label(m.requirement)}</span>
               {m.evidence && <span className="rc-evidence">“{m.evidence}”</span>}
             </li>
           ))}
@@ -40,7 +53,7 @@ function Details({ c }: { c: CandidateEvaluation }) {
         <ul>
           {partial.map((p) => (
             <li key={p.requirement}>
-              <span className="rc-chip rc-chip-partial">{p.requirement}</span>
+              <span className="rc-chip rc-chip-partial">{label(p.requirement)}</span>
               <span className="rc-evidence">via {p.via_skill}</span>
             </li>
           ))}
@@ -51,7 +64,7 @@ function Details({ c }: { c: CandidateEvaluation }) {
         <ul>
           {missing.map((m) => (
             <li key={m.requirement}>
-              <span className={`rc-chip ${m.required ? 'rc-chip-missing' : 'rc-chip-soft'}`}>{m.requirement}</span>
+              <span className={`rc-chip ${m.required ? 'rc-chip-missing' : 'rc-chip-soft'}`}>{label(m.requirement)}</span>
               {m.required && <span className="rc-evidence">must-have</span>}
             </li>
           ))}
@@ -61,8 +74,9 @@ function Details({ c }: { c: CandidateEvaluation }) {
   )
 }
 
-export default function RankingTable({ candidates, highlighted }: Props) {
+export default function RankingTable({ candidates, job, highlighted }: Props) {
   const [open, setOpen] = useState<string | null>(null)
+  const label = requirementLabeler(job)
 
   return (
     <div className="rc-card">
@@ -124,14 +138,14 @@ export default function RankingTable({ candidates, highlighted }: Props) {
                       <div className="rc-chips">
                         {c.missing_must_haves.map((s) => (
                           <span key={s} className="rc-chip rc-chip-missing" title="Missing must-have">
-                            ⚠ {s}
+                            ⚠ {label(s)}
                           </span>
                         ))}
                         {c.gaps
                           .filter((g) => !c.missing_must_haves.includes(g))
                           .map((g) => (
                             <span key={g} className="rc-chip rc-chip-soft">
-                              {g}
+                              {label(g)}
                             </span>
                           ))}
                         {c.gaps.length === 0 && c.missing_must_haves.length === 0 && (
@@ -143,7 +157,7 @@ export default function RankingTable({ candidates, highlighted }: Props) {
                   {isOpen && (
                     <tr className="rc-details-row">
                       <td colSpan={6}>
-                        <Details c={c} />
+                        <Details c={c} label={label} />
                       </td>
                     </tr>
                   )}
