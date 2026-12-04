@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { errorMessage } from '../../api/client'
+import { IconBook, IconFlag } from '../../components/icons'
 import Loader from '../../components/Loader'
 import StatusBanner from '../../components/StatusBanner'
 import type { ResponseMeta } from '../../types/common'
@@ -84,11 +85,13 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
   }
 
   return (
-    <section className="ap-card">
-      <h4>Upskilling roadmap</h4>
-      <p className="muted">
-        A plan ordered by impact on your match score, sized to the time you actually have.
-      </p>
+    <section id="ap-roadmap" className="ap-card">
+      <div className="ap-card__head">
+        <div>
+          <h3>Upskilling roadmap</h3>
+          <p className="muted">A plan ordered by impact on your match score, sized to the time you actually have.</p>
+        </div>
+      </div>
 
       <div className="ap-roadmap-controls">
         <div className="ap-control">
@@ -134,7 +137,7 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
             ))}
           </div>
         </div>
-        <button type="button" className="ap-btn" onClick={generate} disabled={loading}>
+        <button type="button" className="sb-btn sb-btn-primary" onClick={generate} disabled={loading}>
           {loading ? 'Planning…' : roadmap ? 'Regenerate roadmap' : 'Generate roadmap'}
         </button>
       </div>
@@ -149,7 +152,7 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
               <span className="ap-step">Now {roadmap.current_score}%</span>
               {roadmap.phases.map((p, i) => (
                 <span key={i} className={`ap-step ${p.is_capstone ? 'ap-step--capstone' : ''}`}>
-                  {p.is_capstone ? '🏁' : `${p.projected_score}%`}
+                  {p.is_capstone ? <IconFlag size={14} aria-label="Capstone" /> : `${p.projected_score}%`}
                 </span>
               ))}
             </div>
@@ -162,11 +165,23 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
             {roadmap.deferred_skills.length > 0 && (
               <p className="muted">Later: {roadmap.deferred_skills.join(', ')}</p>
             )}
-            <div className="ap-progressbar" aria-label={`${progress}% of goals done`}>
-              <div style={{ width: `${progress}%` }} />
-              <span>
-                {doneGoals}/{totalGoals} goals done ({progress}%)
-              </span>
+            <div className="ap-progress">
+              <div className="ap-progress__label">
+                <span>Your progress</span>
+                <span>
+                  {doneGoals}/{totalGoals} goals · <strong>{progress}%</strong>
+                </span>
+              </div>
+              <div
+                className="ap-progressbar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                aria-label="Goals done"
+              >
+                <div style={{ width: `${progress}%` }} />
+              </div>
             </div>
           </div>
 
@@ -192,7 +207,7 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
 
           <ol className="ap-weeks">
             {roadmap.weeks.map((w) => (
-              <li key={w.week} className="ap-week">
+              <li key={w.week} className={`ap-week${w.goals.length > 0 && w.goals.every((_, i) => done.has(`${w.week}:${i}`)) ? ' is-complete' : ''}`}>
                 <div className="ap-week__head">
                   <strong>Week {w.week}</strong>
                   <span className="muted">{w.focus.join(' · ')}</span>
@@ -210,8 +225,14 @@ export default function RoadmapPanel({ analysis }: { analysis: GapAnalysis }) {
                     )
                   })}
                 </ul>
-                {w.resources.length > 0 && <p className="muted">📚 {w.resources.join(' · ')}</p>}
-                <p className="ap-milestone">🎯 {w.milestone}</p>
+                {w.resources.length > 0 && (
+                  <p className="ap-meta-line muted">
+                    <IconBook size={14} /> {w.resources.join(' · ')}
+                  </p>
+                )}
+                <p className="ap-meta-line ap-milestone">
+                  <IconFlag size={14} /> {w.milestone}
+                </p>
               </li>
             ))}
           </ol>

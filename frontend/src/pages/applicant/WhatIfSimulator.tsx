@@ -25,10 +25,10 @@ export default function WhatIfSimulator({ match }: { match: MatchResult }) {
     })
 
   return (
-    <section className="ap-card">
-      <div className="ap-row ap-row--between">
+    <section id="ap-whatif" className="ap-card">
+      <div className="ap-row ap-row--between ap-card__head">
         <div>
-          <h4>What-if simulator</h4>
+          <h3>What-if simulator</h3>
           <p className="muted">Tick the skills you plan to learn and see how your match score changes.</p>
         </div>
         <div className={`ap-whatif-score ap-text--${scoreTone(score)}`}>

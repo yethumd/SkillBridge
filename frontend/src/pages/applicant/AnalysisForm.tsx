@@ -17,12 +17,19 @@ export default function AnalysisForm({ cv, jd, onCvChange, onJdChange, onSubmit,
 
   return (
     <form
+      id="ap-analyze"
       className="ap-card"
       onSubmit={(e) => {
         e.preventDefault()
         if (ready && !loading) onSubmit()
       }}
     >
+      <div className="ap-card__head">
+        <div>
+          <h3>Your documents</h3>
+          <p className="muted">Upload a PDF, DOCX or TXT file, or paste the text.</p>
+        </div>
+      </div>
       <div className="ap-inputs">
         <DocumentInput label="Your CV" value={cv} onChange={onCvChange} placeholder="Paste your CV text here" />
         <DocumentInput
@@ -35,7 +42,7 @@ export default function AnalysisForm({ cv, jd, onCvChange, onJdChange, onSubmit,
       <div className="ap-actions">
         <button
           type="button"
-          className="ap-btn ap-btn--ghost"
+          className="sb-btn sb-btn-ghost"
           onClick={() => {
             onCvChange(SAMPLE_CV)
             onJdChange(SAMPLE_JD)
@@ -44,7 +51,7 @@ export default function AnalysisForm({ cv, jd, onCvChange, onJdChange, onSubmit,
         >
           Load sample
         </button>
-        <button type="submit" className="ap-btn" disabled={!ready || loading}>
+        <button type="submit" className="sb-btn sb-btn-primary" disabled={!ready || loading}>
           {loading ? 'Analyzing…' : 'Analyze my fit'}
         </button>
       </div>

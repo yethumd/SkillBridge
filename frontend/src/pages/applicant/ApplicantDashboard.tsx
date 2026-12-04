@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { errorMessage } from '../../api/client'
+import { IconInfo } from '../../components/icons'
 import Loader from '../../components/Loader'
 import StatusBanner from '../../components/StatusBanner'
 import type { ApiResponse } from '../../types/common'
@@ -35,12 +36,10 @@ export default function ApplicantDashboard() {
 
   return (
     <section className="ap">
-      <div className="ap-intro">
-        <h2>Applicant workspace</h2>
-        <p className="muted">
-          Compare your CV with a job description, see exactly what's missing, and get a roadmap sized to your time.
-        </p>
-      </div>
+      <header className="page-head">
+        <h2>Find your gaps</h2>
+        <p>Compare your CV with a job description, see exactly what's missing, and get a roadmap sized to your time.</p>
+      </header>
 
       <AnalysisForm cv={cv} jd={jd} onCvChange={setCv} onJdChange={setJd} onSubmit={runAnalysis} loading={loading} />
 
@@ -49,6 +48,9 @@ export default function ApplicantDashboard() {
 
       {result && !loading && result.data.job.requirements.length === 0 && (
         <div className="ap-card ap-empty">
+          <span className="ap-empty__icon">
+            <IconInfo />
+          </span>
           <h4>No requirements found in the job description</h4>
           <p className="muted">
             Check that the second box contains a job description (with skills or qualifications), then analyze again.
