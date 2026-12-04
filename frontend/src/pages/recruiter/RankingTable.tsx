@@ -79,8 +79,11 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
   const label = requirementLabeler(job)
 
   return (
-    <div className="rc-card">
-      <h3>Ranking</h3>
+    <div id="rc-ranking" className="rc-card">
+      <div className="rc-card-head">
+        <h3>Ranking</h3>
+        <span className="rc-hint">Click a candidate for details</span>
+      </div>
       <div className="rc-table-wrap">
         <table className="rc-table">
           <thead>
@@ -105,8 +108,10 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOpen(isOpen ? null : c.id)}
                     aria-expanded={isOpen}
                   >
-                    <td className="rc-rank">{c.rank}</td>
-                    <td>
+                    <td className="rc-rank">
+                      <span className={c.rank === 1 ? 'rc-rank-badge top' : 'rc-rank-badge'}>{c.rank}</span>
+                    </td>
+                    <td className="rc-cand">
                       <div className="rc-name">
                         <span className="rc-caret">{isOpen ? '▾' : '▸'}</span>
                         {c.name}
@@ -116,7 +121,7 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
                         {c.source === 'fallback' && ' · keyword match'}
                       </div>
                     </td>
-                    <td>
+                    <td className="rc-score-cell">
                       <ScoreBadge score={c.overall_score} />
                     </td>
                     <td className="rc-bars">
@@ -124,7 +129,7 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
                       <Bar label="Nice" value={c.breakdown.nice_coverage} />
                       <Bar label="Experience" value={c.breakdown.experience_score} />
                     </td>
-                    <td>
+                    <td data-label="Strengths">
                       <div className="rc-chips">
                         {c.strengths.map((s) => (
                           <span key={s} className="rc-chip rc-chip-have">
@@ -134,11 +139,11 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
                         {c.strengths.length === 0 && <span className="muted">none</span>}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Gaps">
                       <div className="rc-chips">
                         {c.missing_must_haves.map((s) => (
                           <span key={s} className="rc-chip rc-chip-missing" title="Missing must-have">
-                            ⚠ {label(s)}
+                            {label(s)}
                           </span>
                         ))}
                         {c.gaps
@@ -168,8 +173,7 @@ export default function RankingTable({ candidates, job, highlighted }: Props) {
         </table>
       </div>
       <p className="rc-footnote muted">
-        Score = 60% must-have coverage + 20% nice-to-have coverage + 20% experience, calculated in code. Click a row
-        for details.
+        Score = 60% must-have coverage + 20% nice-to-have coverage + 20% experience, calculated in code.
       </p>
     </div>
   )
