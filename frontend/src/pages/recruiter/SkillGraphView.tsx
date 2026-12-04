@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import CytoscapeComponent from 'react-cytoscapejs'
-import type { Core, ElementDefinition, StylesheetJson } from 'cytoscape'
+import type { Core, EdgeSingular, ElementDefinition, StylesheetJson } from 'cytoscape'
 import type { GraphNode, SkillGraph } from '../../types/recruiter'
 
 interface Props {
@@ -72,7 +72,19 @@ const STYLESHEET: StylesheetJson = [
   { selector: 'edge.focus', style: { width: 3, opacity: 1 } },
 ]
 
-const LAYOUT = { name: 'cose', animate: false, padding: 24, nodeRepulsion: () => 9000, idealEdgeLength: () => 80 }
+// Spread out enough to read labels with ~40 nodes; domains sit close to their skills.
+const LAYOUT = {
+  name: 'cose',
+  animate: false,
+  padding: 24,
+  nodeRepulsion: () => 60000,
+  idealEdgeLength: (edge: EdgeSingular) => (edge.data('relation') === 'in_domain' ? 60 : 120),
+  edgeElasticity: () => 80,
+  gravity: 0.6,
+  nodeOverlap: 40,
+  numIter: 2500,
+  componentSpacing: 60,
+}
 
 const LEGEND: [keyof typeof COLORS, string][] = [
   ['job', 'Job'],

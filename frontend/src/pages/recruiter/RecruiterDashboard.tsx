@@ -78,7 +78,7 @@ export default function RecruiterDashboard() {
       </div>
 
       {loading && (
-        <Loader message={`Analyzing ${readyCvs.length} CVs… this can take up to a minute.`} />
+        <Loader message={`Analyzing ${readyCvs.length} CVs… this can take a minute or two.`} />
       )}
       <StatusBanner meta={meta} error={error} />
 
