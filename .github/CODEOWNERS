@@ -1,17 +1,21 @@
 # Replace the placeholders with your real GitHub usernames.
-# DEV_A = AI / backend core + applicant side, DEV_B = frontend shell, parsing + recruiter side.
+# @yethumd = Dev A (LLM core + applicant side), @DEV_B = Dev B (parsing, shared UI + recruiter side).
 
-/backend/app/core/              @DEV_A
-/backend/app/llm/               @DEV_A
-/backend/app/schemas/common.py  @DEV_A
-/backend/app/services/          @DEV_A @DEV_B
-/backend/app/routers/applicant.py   @DEV_A
+/backend/app/core/              @yethumd
+/backend/app/llm/               @yethumd
+/backend/app/schemas/common.py  @yethumd
+/backend/app/services/          @yethumd
+/backend/app/services/ranking.py  @DEV_B
+/backend/app/services/graph.py    @DEV_B
+/backend/app/schemas/recruiter.py @DEV_B
+/backend/app/schemas/files.py     @DEV_B
+/backend/app/routers/applicant.py   @yethumd
 /backend/app/routers/recruiter.py   @DEV_B
 /backend/app/routers/files.py       @DEV_B
 /backend/app/parsing/           @DEV_B
 /backend/app/fallback/          @DEV_B
 /frontend/                      @DEV_B
-/frontend/src/pages/applicant/  @DEV_A
+/frontend/src/pages/applicant/  @yethumd
 /frontend/src/pages/recruiter/  @DEV_B
-/docs/                          @DEV_A
+/docs/                          @yethumd
 /README.md                      @DEV_B
