@@ -1,3 +1,4 @@
+import DocumentInput from '../../components/DocumentInput'
 import { SAMPLE_CV, SAMPLE_JD } from './sampleData'
 
 interface Props {
@@ -11,7 +12,6 @@ interface Props {
 
 const MIN_CHARS = 30
 
-// TODO(Dev A): swap the textareas for Dev B's shared DocumentInput (upload or paste) once it is on main.
 export default function AnalysisForm({ cv, jd, onCvChange, onJdChange, onSubmit, loading }: Props) {
   const ready = cv.trim().length >= MIN_CHARS && jd.trim().length >= MIN_CHARS
 
@@ -24,26 +24,13 @@ export default function AnalysisForm({ cv, jd, onCvChange, onJdChange, onSubmit,
       }}
     >
       <div className="ap-inputs">
-        <label className="ap-field">
-          <span>Your CV</span>
-          <textarea
-            value={cv}
-            onChange={(e) => onCvChange(e.target.value)}
-            placeholder="Paste your CV text here"
-            rows={12}
-          />
-          <small>{cv.trim().length.toLocaleString()} characters</small>
-        </label>
-        <label className="ap-field">
-          <span>Target job description</span>
-          <textarea
-            value={jd}
-            onChange={(e) => onJdChange(e.target.value)}
-            placeholder="Paste the job description here"
-            rows={12}
-          />
-          <small>{jd.trim().length.toLocaleString()} characters</small>
-        </label>
+        <DocumentInput label="Your CV" value={cv} onChange={onCvChange} placeholder="Paste your CV text here" />
+        <DocumentInput
+          label="Target job description"
+          value={jd}
+          onChange={onJdChange}
+          placeholder="Paste the job description here"
+        />
       </div>
       <div className="ap-actions">
         <button

@@ -1,79 +1,18 @@
-// Mirrors backend/app/schemas/applicant.py and the parts of schemas/common.py the applicant side uses.
-// TODO(Dev A): once Dev B's types/common.ts has the shared models, import them from there and
-// delete the "shared models" section below.
+// Mirrors backend/app/schemas/applicant.py. Shared models come from types/common.ts (Dev B).
 
-// ---------------------------------------------------------------------------
-// Shared models (temporary local copy of backend/app/schemas/common.py)
-// ---------------------------------------------------------------------------
+import type { CandidateProfile, Importance, JobProfile, MatchResult } from './common'
 
-export type Importance = 'high' | 'medium' | 'low'
-
-export interface CandidateSkill {
-  name: string
-  category: string
-  years: number | null
-  evidence: string
-  verified: boolean
-}
-
-export interface CandidateProfile {
-  name: string | null
-  headline: string | null
-  total_years_experience: number | null
-  skills: CandidateSkill[]
-  source: 'llm' | 'fallback'
-}
-
-export interface JobRequirement {
-  name: string
-  category: string
-  importance: Importance
-  required: boolean
-  min_years: number | null
-  related_skills: string[]
-}
-
-export interface JobProfile {
-  role_title: string | null
-  seniority: string | null
-  domain: string | null
-  requirements: JobRequirement[]
-  source: 'llm' | 'fallback'
-}
-
-export interface SkillMatch {
-  requirement: string
-  skill: string
-  evidence: string
-  verified: boolean
-  importance: Importance
-  required: boolean
-}
-
-export interface PartialMatch {
-  requirement: string
-  via_skill: string
-  note: string
-  importance: Importance
-  required: boolean
-}
-
-export interface MissingSkill {
-  requirement: string
-  category: string
-  importance: Importance
-  required: boolean
-}
-
-export interface MatchResult {
-  match_score: number
-  required_coverage: number
-  nice_coverage: number
-  have: SkillMatch[]
-  partial: PartialMatch[]
-  missing: MissingSkill[]
-  extra_skills: string[]
-}
+export type {
+  CandidateProfile,
+  CandidateSkill,
+  Importance,
+  JobProfile,
+  JobRequirement,
+  MatchResult,
+  MissingSkill,
+  PartialMatch,
+  SkillMatch,
+} from './common'
 
 // ---------------------------------------------------------------------------
 // Applicant models (backend/app/schemas/applicant.py)

@@ -9,6 +9,7 @@ def test_normalize_aliases():
     assert normalize("K8s") == normalize("Kubernetes")
     assert normalize("C++") == "c++"
     assert normalize("C#") == "c#"
+    assert normalize("Mentorship") == normalize("Mentoring")
 
 
 def _candidate(*skills: tuple[str, float | None]) -> CandidateProfile:
